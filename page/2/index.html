@@ -984,7 +984,7 @@ i.ban {
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">352</span>
+          <span class="site-state-item-count">355</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -995,7 +995,7 @@ i.ban {
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags">
-        <span class="site-state-item-count">123</span>
+        <span class="site-state-item-count">124</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -1055,6 +1055,630 @@ i.ban {
     </div>
 
     <div class="main-inner index posts-expand">
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://blog.hanqunfeng.com/2026/12/01/macos-disk-apfs/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/me.png">
+      <meta itemprop="name" content="飘逸峰">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="飘逸峰的博客">
+      <meta itemprop="description" content="分享成长与快乐的地方">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content=" | 飘逸峰的博客">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/2026/12/01/macos-disk-apfs/" class="post-title-link" itemprop="url">macOS 磁盘空间：APFS、df 与可清除空间</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-12-01 16:48:00 / 修改时间：16:49:29" itemprop="dateCreated datePublished" datetime="2026-12-01T16:48:00+08:00">2026-12-01</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url" rel="index"><span itemprop="name">技术</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%8A%80%E6%9C%AF/mac/" itemprop="url" rel="index"><span itemprop="name">mac</span></a>
+        </span>
+    </span>
+
+  
+  
+
+  
+
+  <!-- 置顶，精品 -->
+  <span class="post-meta-item post-meta-badges">
+      <span class="post-badge post-badge-top">
+        <i class="fa-solid fa-thumbtack post-badge-icon"></i>
+        <span class="post-badge-text">置顶</span>
+      </span>
+      <span class="post-badge post-badge-essential">
+        <i class="fa-regular fa-newspaper post-badge-icon"></i>
+        <span class="post-badge-text">精品</span>
+      </span>
+  </span>
+
+
+    <span class="post-meta-break"></span>
+
+</div>
+<span title="阅读次数">
+    <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+    </span>
+    <span class="post-meta-item-text">阅读次数：</span>
+    <span class="myself-visitors-count"
+          data-path="2026/12/01/macos-disk-apfs/"
+          data-title="macOS 磁盘空间：APFS、df 与可清除空间">0</span>
+</span>
+<script>
+if (!window.__postViewReady) {
+  window.__postViewReady = true;
+  jQuery(function ($) {
+    var API = 'https://wannianli.hanqunfeng.com';
+    // var API = 'http://127.0.0.1:5000';
+    var SITE_URL = 'https://blog.hanqunfeng.com';
+    var $nodes = $('.myself-visitors-count');
+    if (!$nodes.length) return;
+
+    function isProd() {
+      try {
+        return window.location.hostname === new URL(SITE_URL).hostname;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function render($el, count) {
+      $el.text(count || 0);
+    }
+
+    // data-incr="1" 仅文章详情页会输出（模板条件：not is_index）。
+    // 列表页 is_index 为 true，不加该属性，只查询次数，避免首页刷一次就把每篇文章都 +1。
+    var $incr = $nodes.filter('[data-incr="1"]');
+    if ($incr.length && isProd()) {
+      $incr.each(function () {
+        var $el = $(this);
+        $.ajax({
+          url: API + '/post_view/incr',
+          type: 'POST',
+          contentType: 'application/json;charset=utf-8',
+          data: JSON.stringify({
+            path: this.dataset.path,
+            title: this.dataset.title
+          }),
+          success: function (data) {
+            render($el, data && data.count);
+          },
+          error: function () {
+            render($el, 0);
+          }
+        });
+      });
+      return;
+    }
+
+    var paths = $nodes.map(function () { return this.dataset.path; }).get();
+    $.ajax({
+      url: API + '/post_view',
+      type: 'GET',
+      traditional: true,
+      data: { path: paths },
+      success: function (data) {
+        var views = (data && data.views) || {};
+        $nodes.each(function () {
+          render($(this), views[this.dataset.path]);
+        });
+      },
+      error: function () {
+        $nodes.each(function () { render($(this), 0); });
+      }
+    });
+  });
+}
+</script>
+
+
+
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>2.7k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>10 分钟</span>
+    </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h2 id="摘要">摘要</h2>
+<ul class="lvl-0">
+<li class="lvl-2">本文说明 macOS 上 APFS 的容器与宗卷、空间共享，以及一份典型 <code>df -h</code> 里每一行、每一列分别代表什么；并解释为何 <code>df</code> 的 Avail 常与 <code>diskutil apfs list</code> 的未分配空间对不上，以及「可清除空间」和 Time Machine 本地快照怎么查、怎么清。整机是否紧张，优先看同容器共享的 <strong>Avail</strong>（或 <code>diskutil</code> 的 Not Allocated），不要把单个宗卷的 Capacity% 当成整盘占用。</li>
+<li class="lvl-2">操作环境按 <strong>macOS</strong>（Big Sur 起的密封系统卷模型），文件系统为 <strong>APFS</strong>。文中 <code>df</code> / <code>diskutil</code> 数字来自一台约 <strong>500 GB</strong> 内置盘的实测样例，容量会因机器而异。</li>
+<li class="lvl-2">相关命令：<code>df</code>、<code>diskutil apfs list</code>、<code>diskutil apfs listSnapshots</code>、<code>tmutil listlocalsnapshots</code> / <code>thinlocalsnapshots</code> / <code>deletelocalsnapshots</code>。图形界面见「系统设置 → 通用 → 存储空间」。概念背景见 <a target="_blank" rel="noopener" href="https://developer.apple.com/documentation/foundation/file_system/about_apple_file_system">About Apple File System</a>。</li>
+</ul>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2026/12/01/macos-disk-apfs/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://blog.hanqunfeng.com/2026/11/28/vue3-capacitor/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/me.png">
+      <meta itemprop="name" content="飘逸峰">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="飘逸峰的博客">
+      <meta itemprop="description" content="分享成长与快乐的地方">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content=" | 飘逸峰的博客">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/2026/11/28/vue3-capacitor/" class="post-title-link" itemprop="url">用 Capacitor 把 Vue 项目打成 Android / iOS 应用</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-11-28 13:35:00" itemprop="dateCreated datePublished" datetime="2026-11-28T13:35:00+08:00">2026-11-28</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-04 17:21:58" itemprop="dateModified" datetime="2026-12-04T17:21:58+08:00">2026-12-04</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url" rel="index"><span itemprop="name">技术</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%8A%80%E6%9C%AF/vue/" itemprop="url" rel="index"><span itemprop="name">vue</span></a>
+        </span>
+    </span>
+
+  
+  
+
+  
+
+  <!-- 置顶，精品 -->
+  <span class="post-meta-item post-meta-badges">
+      <span class="post-badge post-badge-top">
+        <i class="fa-solid fa-thumbtack post-badge-icon"></i>
+        <span class="post-badge-text">置顶</span>
+      </span>
+      <span class="post-badge post-badge-essential">
+        <i class="fa-regular fa-newspaper post-badge-icon"></i>
+        <span class="post-badge-text">精品</span>
+      </span>
+  </span>
+
+
+    <span class="post-meta-break"></span>
+
+</div>
+<span title="阅读次数">
+    <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+    </span>
+    <span class="post-meta-item-text">阅读次数：</span>
+    <span class="myself-visitors-count"
+          data-path="2026/11/28/vue3-capacitor/"
+          data-title="用 Capacitor 把 Vue 项目打成 Android / iOS 应用">0</span>
+</span>
+<script>
+if (!window.__postViewReady) {
+  window.__postViewReady = true;
+  jQuery(function ($) {
+    var API = 'https://wannianli.hanqunfeng.com';
+    // var API = 'http://127.0.0.1:5000';
+    var SITE_URL = 'https://blog.hanqunfeng.com';
+    var $nodes = $('.myself-visitors-count');
+    if (!$nodes.length) return;
+
+    function isProd() {
+      try {
+        return window.location.hostname === new URL(SITE_URL).hostname;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function render($el, count) {
+      $el.text(count || 0);
+    }
+
+    // data-incr="1" 仅文章详情页会输出（模板条件：not is_index）。
+    // 列表页 is_index 为 true，不加该属性，只查询次数，避免首页刷一次就把每篇文章都 +1。
+    var $incr = $nodes.filter('[data-incr="1"]');
+    if ($incr.length && isProd()) {
+      $incr.each(function () {
+        var $el = $(this);
+        $.ajax({
+          url: API + '/post_view/incr',
+          type: 'POST',
+          contentType: 'application/json;charset=utf-8',
+          data: JSON.stringify({
+            path: this.dataset.path,
+            title: this.dataset.title
+          }),
+          success: function (data) {
+            render($el, data && data.count);
+          },
+          error: function () {
+            render($el, 0);
+          }
+        });
+      });
+      return;
+    }
+
+    var paths = $nodes.map(function () { return this.dataset.path; }).get();
+    $.ajax({
+      url: API + '/post_view',
+      type: 'GET',
+      traditional: true,
+      data: { path: paths },
+      success: function (data) {
+        var views = (data && data.views) || {};
+        $nodes.each(function () {
+          render($(this), views[this.dataset.path]);
+        });
+      },
+      error: function () {
+        $nodes.each(function () { render($(this), 0); });
+      }
+    });
+  });
+}
+</script>
+
+
+
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>4.1k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>15 分钟</span>
+    </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h2 id="摘要">摘要</h2>
+<ul class="lvl-0">
+<li class="lvl-2">本文写 <a target="_blank" rel="noopener" href="https://capacitorjs.com/">Capacitor</a>：把已有 Vue（Vite）Web 工程包进原生壳，生成可在 Android Studio / Xcode 中打开的原生工程，并说明安装、日常同步、调试与常用 CLI 参数。</li>
+<li class="lvl-2">操作环境按 <strong>macOS</strong>，Capacitor 按 <strong><code>@capacitor/core</code> / <code>@capacitor/cli</code> 8.6.3</strong>，需要 <strong>Node.js ≥ 22</strong>。Web 侧以 <strong>Vue 3 + Vite</strong> 为例，<code>webDir</code> 为 <code>dist</code>。Android 需 Android Studio；iOS 需本机 Xcode（仅 macOS）。</li>
+<li class="lvl-2">官方文档：<a target="_blank" rel="noopener" href="https://capacitorjs.com/solution/vue">Using Capacitor with Vue</a>、<a target="_blank" rel="noopener" href="https://capacitorjs.com/docs/getting-started">Installing Capacitor</a>、<a target="_blank" rel="noopener" href="https://capacitorjs.com/docs/getting-started/environment-setup">Environment Setup</a>、<a target="_blank" rel="noopener" href="https://capacitorjs.com/docs/basics/workflow">Development Workflow</a>、<a target="_blank" rel="noopener" href="https://capacitorjs.com/docs/cli">CLI Reference</a>、<a target="_blank" rel="noopener" href="https://capacitorjs.com/docs/config">Configuration</a>。同系列见 <a href="/2026/11/14/vue3-create-project/" title="用 create-vue 创建 Vue 3 项目">用 create-vue 创建 Vue 3 项目</a>。</li>
+</ul>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2026/11/28/vue3-capacitor/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://blog.hanqunfeng.com/2026/11/27/mvn-dependency-updates/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/me.png">
+      <meta itemprop="name" content="飘逸峰">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="飘逸峰的博客">
+      <meta itemprop="description" content="分享成长与快乐的地方">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content=" | 飘逸峰的博客">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/2026/11/27/mvn-dependency-updates/" class="post-title-link" itemprop="url">用 Versions Plugin 查看 Maven 依赖能否升级</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-11-27 14:33:00 / 修改时间：15:12:16" itemprop="dateCreated datePublished" datetime="2026-11-27T14:33:00+08:00">2026-11-27</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url" rel="index"><span itemprop="name">技术</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%8A%80%E6%9C%AF/maven/" itemprop="url" rel="index"><span itemprop="name">maven</span></a>
+        </span>
+    </span>
+
+  
+  
+
+  
+
+  <!-- 置顶，精品 -->
+  <span class="post-meta-item post-meta-badges">
+      <span class="post-badge post-badge-top">
+        <i class="fa-solid fa-thumbtack post-badge-icon"></i>
+        <span class="post-badge-text">置顶</span>
+      </span>
+      <span class="post-badge post-badge-essential">
+        <i class="fa-regular fa-newspaper post-badge-icon"></i>
+        <span class="post-badge-text">精品</span>
+      </span>
+  </span>
+
+
+    <span class="post-meta-break"></span>
+
+</div>
+<span title="阅读次数">
+    <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+    </span>
+    <span class="post-meta-item-text">阅读次数：</span>
+    <span class="myself-visitors-count"
+          data-path="2026/11/27/mvn-dependency-updates/"
+          data-title="用 Versions Plugin 查看 Maven 依赖能否升级">0</span>
+</span>
+<script>
+if (!window.__postViewReady) {
+  window.__postViewReady = true;
+  jQuery(function ($) {
+    var API = 'https://wannianli.hanqunfeng.com';
+    // var API = 'http://127.0.0.1:5000';
+    var SITE_URL = 'https://blog.hanqunfeng.com';
+    var $nodes = $('.myself-visitors-count');
+    if (!$nodes.length) return;
+
+    function isProd() {
+      try {
+        return window.location.hostname === new URL(SITE_URL).hostname;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function render($el, count) {
+      $el.text(count || 0);
+    }
+
+    // data-incr="1" 仅文章详情页会输出（模板条件：not is_index）。
+    // 列表页 is_index 为 true，不加该属性，只查询次数，避免首页刷一次就把每篇文章都 +1。
+    var $incr = $nodes.filter('[data-incr="1"]');
+    if ($incr.length && isProd()) {
+      $incr.each(function () {
+        var $el = $(this);
+        $.ajax({
+          url: API + '/post_view/incr',
+          type: 'POST',
+          contentType: 'application/json;charset=utf-8',
+          data: JSON.stringify({
+            path: this.dataset.path,
+            title: this.dataset.title
+          }),
+          success: function (data) {
+            render($el, data && data.count);
+          },
+          error: function () {
+            render($el, 0);
+          }
+        });
+      });
+      return;
+    }
+
+    var paths = $nodes.map(function () { return this.dataset.path; }).get();
+    $.ajax({
+      url: API + '/post_view',
+      type: 'GET',
+      traditional: true,
+      data: { path: paths },
+      success: function (data) {
+        var views = (data && data.views) || {};
+        $nodes.each(function () {
+          render($(this), views[this.dataset.path]);
+        });
+      },
+      error: function () {
+        $nodes.each(function () { render($(this), 0); });
+      }
+    });
+  });
+}
+</script>
+
+
+
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>1.2k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>4 分钟</span>
+    </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h2 id="摘要">摘要</h2>
+<ul class="lvl-0">
+<li class="lvl-2">本文写 <a target="_blank" rel="noopener" href="https://www.mojohaus.org/versions/versions-maven-plugin/">Versions Maven Plugin</a>：在项目根执行几条命令，列出依赖、插件、<code>&lt;properties&gt;</code> 里声明的版本是否有新版，作用接近 <code>npm outdated</code>。</li>
+<li class="lvl-2">操作环境按 <strong>macOS</strong>，插件按 <strong>versions-maven-plugin 2.25.3</strong>。一般不必改 <code>pom.xml</code>，直接 <code>mvn versions:…</code> 即可；会改 <code>pom</code> 的自动升级命令单独说明。</li>
+<li class="lvl-2">官方文档：<a target="_blank" rel="noopener" href="https://www.mojohaus.org/versions/versions-maven-plugin/">Introduction</a>、<a target="_blank" rel="noopener" href="https://www.mojohaus.org/versions/versions-maven-plugin/usage.html">Usage</a>、<a target="_blank" rel="noopener" href="https://www.mojohaus.org/versions/versions-maven-plugin/display-dependency-updates-mojo.html">display-dependency-updates</a>、<a target="_blank" rel="noopener" href="https://www.mojohaus.org/versions/versions-maven-plugin/display-property-updates-mojo.html">display-property-updates</a>。同系列见 <a href="/2024/08/01/mvn-depoly-maven-center-repository-new/" title="发布Jar到Maven中央仓库--Maven版(最新方式)">发布Jar到Maven中央仓库--Maven版(最新方式)</a>。</li>
+</ul>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2026/11/27/mvn-dependency-updates/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
 
     
 
@@ -2510,634 +3134,6 @@ if (!window.__postViewReady) {
 
 
 
-    
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://blog.hanqunfeng.com/2026/11/12/mysql-host-blocked/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/uploads/me.png">
-      <meta itemprop="name" content="飘逸峰">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="飘逸峰的博客">
-      <meta itemprop="description" content="分享成长与快乐的地方">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content=" | 飘逸峰的博客">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          <a href="/2026/11/12/mysql-host-blocked/" class="post-title-link" itemprop="url">MySQL 解除 Host is blocked</a>
-        </h2>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-
-      <time title="创建时间：2026-11-12 14:30:00" itemprop="dateCreated datePublished" datetime="2026-11-12T14:30:00+08:00">2026-11-12</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar-check"></i>
-      </span>
-      <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-11-13 16:36:40" itemprop="dateModified" datetime="2026-11-13T16:36:40+08:00">2026-11-13</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url" rel="index"><span itemprop="name">技术</span></a>
-        </span>
-          ，
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E6%8A%80%E6%9C%AF/mysql/" itemprop="url" rel="index"><span itemprop="name">mysql</span></a>
-        </span>
-    </span>
-
-  
-  
-
-  
-
-  <!-- 置顶，精品 -->
-  <span class="post-meta-item post-meta-badges">
-      <span class="post-badge post-badge-top">
-        <i class="fa-solid fa-thumbtack post-badge-icon"></i>
-        <span class="post-badge-text">置顶</span>
-      </span>
-      <span class="post-badge post-badge-essential">
-        <i class="fa-regular fa-newspaper post-badge-icon"></i>
-        <span class="post-badge-text">精品</span>
-      </span>
-  </span>
-
-
-    <span class="post-meta-break"></span>
-
-</div>
-<span title="阅读次数">
-    <span class="post-meta-item-icon">
-        <i class="far fa-eye"></i>
-    </span>
-    <span class="post-meta-item-text">阅读次数：</span>
-    <span class="myself-visitors-count"
-          data-path="2026/11/12/mysql-host-blocked/"
-          data-title="MySQL 解除 Host is blocked">0</span>
-</span>
-<script>
-if (!window.__postViewReady) {
-  window.__postViewReady = true;
-  jQuery(function ($) {
-    var API = 'https://wannianli.hanqunfeng.com';
-    // var API = 'http://127.0.0.1:5000';
-    var SITE_URL = 'https://blog.hanqunfeng.com';
-    var $nodes = $('.myself-visitors-count');
-    if (!$nodes.length) return;
-
-    function isProd() {
-      try {
-        return window.location.hostname === new URL(SITE_URL).hostname;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function render($el, count) {
-      $el.text(count || 0);
-    }
-
-    // data-incr="1" 仅文章详情页会输出（模板条件：not is_index）。
-    // 列表页 is_index 为 true，不加该属性，只查询次数，避免首页刷一次就把每篇文章都 +1。
-    var $incr = $nodes.filter('[data-incr="1"]');
-    if ($incr.length && isProd()) {
-      $incr.each(function () {
-        var $el = $(this);
-        $.ajax({
-          url: API + '/post_view/incr',
-          type: 'POST',
-          contentType: 'application/json;charset=utf-8',
-          data: JSON.stringify({
-            path: this.dataset.path,
-            title: this.dataset.title
-          }),
-          success: function (data) {
-            render($el, data && data.count);
-          },
-          error: function () {
-            render($el, 0);
-          }
-        });
-      });
-      return;
-    }
-
-    var paths = $nodes.map(function () { return this.dataset.path; }).get();
-    $.ajax({
-      url: API + '/post_view',
-      type: 'GET',
-      traditional: true,
-      data: { path: paths },
-      success: function (data) {
-        var views = (data && data.views) || {};
-        $nodes.each(function () {
-          render($(this), views[this.dataset.path]);
-        });
-      },
-      error: function () {
-        $nodes.each(function () { render($(this), 0); });
-      }
-    });
-  });
-}
-</script>
-
-
-
-    <span class="post-meta-item" title="本文字数">
-      <span class="post-meta-item-icon">
-        <i class="far fa-file-lines"></i>
-      </span>
-      <span class="post-meta-item-text">本文字数：</span>
-      <span>2.1k</span>
-    </span>
-    <span class="post-meta-item" title="阅读时长">
-      <span class="post-meta-item-icon">
-        <i class="far fa-clock"></i>
-      </span>
-      <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>8 分钟</span>
-    </span>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-          <h2 id="摘要">摘要</h2>
-<ul class="lvl-0">
-<li class="lvl-2">远程客户端报 <code>Host is blocked</code>（错误号 1129）时，先查出是哪台主机，再执行 <code>TRUNCATE TABLE performance_schema.host_cache</code> 解除封锁，并说明 <code>max_connect_errors</code> 怎么调</li>
-<li class="lvl-2">本文按 MySQL 8.4。同一条 <code>TRUNCATE</code> 在 8.0 上可用。<code>FLUSH HOSTS</code> 自 8.0.23 起弃用，8.4 已删除</li>
-<li class="lvl-2">官方文档：<a target="_blank" rel="noopener" href="https://dev.mysql.com/doc/refman/8.4/en/host-cache.html">DNS Lookups and the Host Cache</a>、<a target="_blank" rel="noopener" href="https://dev.mysql.com/doc/refman/8.4/en/performance-schema-host-cache-table.html">The host_cache Table</a>。变量持久化见 <a href="/2022/09/26/mysql8-variables/" title="MySql--系统变量">MySql--系统变量</a>；配置文件里的 <code>max_connect_errors</code> 见 <a href="/2022/09/14/mysql8-config/" title="MySql单节点、主从、双主的构建方法">MySql单节点、主从、双主的构建方法</a>、<a href="/2026/09/15/mysql8.4-config/" title="MySql8.4单节点、主从、双主的构建方法">MySql8.4单节点、主从、双主的构建方法</a></li>
-</ul>
-          <!--noindex-->
-            <div class="post-button">
-              <a class="btn" href="/2026/11/12/mysql-host-blocked/#more" rel="contents">
-                阅读全文 &raquo;
-              </a>
-            </div>
-          <!--/noindex-->
-        
-      
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-</div>
-
-
-
-
-    
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://blog.hanqunfeng.com/2026/11/11/linux-command-rsync/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/uploads/me.png">
-      <meta itemprop="name" content="飘逸峰">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="飘逸峰的博客">
-      <meta itemprop="description" content="分享成长与快乐的地方">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content=" | 飘逸峰的博客">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          <a href="/2026/11/11/linux-command-rsync/" class="post-title-link" itemprop="url">Linux常用命令--rsync</a>
-        </h2>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-      
-
-      <time title="创建时间：2026-11-11 14:00:06 / 修改时间：14:01:18" itemprop="dateCreated datePublished" datetime="2026-11-11T14:00:06+08:00">2026-11-11</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url" rel="index"><span itemprop="name">技术</span></a>
-        </span>
-          ，
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E6%8A%80%E6%9C%AF/linux/" itemprop="url" rel="index"><span itemprop="name">linux</span></a>
-        </span>
-          ，
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E6%8A%80%E6%9C%AF/linux/linux%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4/" itemprop="url" rel="index"><span itemprop="name">linux常用命令</span></a>
-        </span>
-    </span>
-
-  
-  
-
-  
-
-  <!-- 置顶，精品 -->
-  <span class="post-meta-item post-meta-badges">
-      <span class="post-badge post-badge-top">
-        <i class="fa-solid fa-thumbtack post-badge-icon"></i>
-        <span class="post-badge-text">置顶</span>
-      </span>
-      <span class="post-badge post-badge-essential">
-        <i class="fa-regular fa-newspaper post-badge-icon"></i>
-        <span class="post-badge-text">精品</span>
-      </span>
-  </span>
-
-
-    <span class="post-meta-break"></span>
-
-</div>
-<span title="阅读次数">
-    <span class="post-meta-item-icon">
-        <i class="far fa-eye"></i>
-    </span>
-    <span class="post-meta-item-text">阅读次数：</span>
-    <span class="myself-visitors-count"
-          data-path="2026/11/11/linux-command-rsync/"
-          data-title="Linux常用命令--rsync">0</span>
-</span>
-<script>
-if (!window.__postViewReady) {
-  window.__postViewReady = true;
-  jQuery(function ($) {
-    var API = 'https://wannianli.hanqunfeng.com';
-    // var API = 'http://127.0.0.1:5000';
-    var SITE_URL = 'https://blog.hanqunfeng.com';
-    var $nodes = $('.myself-visitors-count');
-    if (!$nodes.length) return;
-
-    function isProd() {
-      try {
-        return window.location.hostname === new URL(SITE_URL).hostname;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function render($el, count) {
-      $el.text(count || 0);
-    }
-
-    // data-incr="1" 仅文章详情页会输出（模板条件：not is_index）。
-    // 列表页 is_index 为 true，不加该属性，只查询次数，避免首页刷一次就把每篇文章都 +1。
-    var $incr = $nodes.filter('[data-incr="1"]');
-    if ($incr.length && isProd()) {
-      $incr.each(function () {
-        var $el = $(this);
-        $.ajax({
-          url: API + '/post_view/incr',
-          type: 'POST',
-          contentType: 'application/json;charset=utf-8',
-          data: JSON.stringify({
-            path: this.dataset.path,
-            title: this.dataset.title
-          }),
-          success: function (data) {
-            render($el, data && data.count);
-          },
-          error: function () {
-            render($el, 0);
-          }
-        });
-      });
-      return;
-    }
-
-    var paths = $nodes.map(function () { return this.dataset.path; }).get();
-    $.ajax({
-      url: API + '/post_view',
-      type: 'GET',
-      traditional: true,
-      data: { path: paths },
-      success: function (data) {
-        var views = (data && data.views) || {};
-        $nodes.each(function () {
-          render($(this), views[this.dataset.path]);
-        });
-      },
-      error: function () {
-        $nodes.each(function () { render($(this), 0); });
-      }
-    });
-  });
-}
-</script>
-
-
-
-    <span class="post-meta-item" title="本文字数">
-      <span class="post-meta-item-icon">
-        <i class="far fa-file-lines"></i>
-      </span>
-      <span class="post-meta-item-text">本文字数：</span>
-      <span>1.9k</span>
-    </span>
-    <span class="post-meta-item" title="阅读时长">
-      <span class="post-meta-item-icon">
-        <i class="far fa-clock"></i>
-      </span>
-      <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>7 分钟</span>
-    </span>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-          <h2 id="摘要">摘要</h2>
-<ul class="lvl-0">
-<li class="lvl-2">本文写 <code>rsync</code> 的日常用法：本地同步、经 SSH 远程同步、干跑预览、排除规则，以及 <code>--delete</code> 镜像时要注意的路径写法。</li>
-<li class="lvl-2">本文基于 <code>CentOS 8 (x86_64)</code>，<code>rsync</code> 按发行版自带的 <strong>3.1.3</strong>。两边都要装 <code>rsync</code>；远程通道默认走 <code>ssh</code>。</li>
-<li class="lvl-2"><a target="_blank" rel="noopener" href="https://download.samba.org/pub/rsync/rsync.1">rsync(1)</a>、<a target="_blank" rel="noopener" href="https://rsync.samba.org/">rsync 官网</a>。SSH / <code>scp</code> 见 <a href="/2023/02/28/linux-command02-ssh/" title="Linux常用命令--ssh、scp与免密登录">Linux常用命令--ssh、scp与免密登录</a>，下载类工具见 <a href="/2023/02/28/linux-command02-curl-wget/" title="Linux常用命令--curl与wget">Linux常用命令--curl与wget</a>。</li>
-</ul>
-          <!--noindex-->
-            <div class="post-button">
-              <a class="btn" href="/2026/11/11/linux-command-rsync/#more" rel="contents">
-                阅读全文 &raquo;
-              </a>
-            </div>
-          <!--/noindex-->
-        
-      
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-</div>
-
-
-
-
-    
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://blog.hanqunfeng.com/2026/11/09/codegraph/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/uploads/me.png">
-      <meta itemprop="name" content="飘逸峰">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="飘逸峰的博客">
-      <meta itemprop="description" content="分享成长与快乐的地方">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content=" | 飘逸峰的博客">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          <a href="/2026/11/09/codegraph/" class="post-title-link" itemprop="url">Codegraph 使用手册：给 AI Agent 的本地代码知识图谱</a>
-        </h2>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-      
-
-      <time title="创建时间：2026-11-09 15:26:52 / 修改时间：15:44:01" itemprop="dateCreated datePublished" datetime="2026-11-09T15:26:52+08:00">2026-11-09</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url" rel="index"><span itemprop="name">技术</span></a>
-        </span>
-          ，
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E6%8A%80%E6%9C%AF/vibecoding/" itemprop="url" rel="index"><span itemprop="name">vibecoding</span></a>
-        </span>
-    </span>
-
-  
-  
-
-  
-
-  <!-- 置顶，精品 -->
-  <span class="post-meta-item post-meta-badges">
-      <span class="post-badge post-badge-top">
-        <i class="fa-solid fa-thumbtack post-badge-icon"></i>
-        <span class="post-badge-text">置顶</span>
-      </span>
-      <span class="post-badge post-badge-essential">
-        <i class="fa-regular fa-newspaper post-badge-icon"></i>
-        <span class="post-badge-text">精品</span>
-      </span>
-  </span>
-
-
-    <span class="post-meta-break"></span>
-
-</div>
-<span title="阅读次数">
-    <span class="post-meta-item-icon">
-        <i class="far fa-eye"></i>
-    </span>
-    <span class="post-meta-item-text">阅读次数：</span>
-    <span class="myself-visitors-count"
-          data-path="2026/11/09/codegraph/"
-          data-title="Codegraph 使用手册：给 AI Agent 的本地代码知识图谱">0</span>
-</span>
-<script>
-if (!window.__postViewReady) {
-  window.__postViewReady = true;
-  jQuery(function ($) {
-    var API = 'https://wannianli.hanqunfeng.com';
-    // var API = 'http://127.0.0.1:5000';
-    var SITE_URL = 'https://blog.hanqunfeng.com';
-    var $nodes = $('.myself-visitors-count');
-    if (!$nodes.length) return;
-
-    function isProd() {
-      try {
-        return window.location.hostname === new URL(SITE_URL).hostname;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function render($el, count) {
-      $el.text(count || 0);
-    }
-
-    // data-incr="1" 仅文章详情页会输出（模板条件：not is_index）。
-    // 列表页 is_index 为 true，不加该属性，只查询次数，避免首页刷一次就把每篇文章都 +1。
-    var $incr = $nodes.filter('[data-incr="1"]');
-    if ($incr.length && isProd()) {
-      $incr.each(function () {
-        var $el = $(this);
-        $.ajax({
-          url: API + '/post_view/incr',
-          type: 'POST',
-          contentType: 'application/json;charset=utf-8',
-          data: JSON.stringify({
-            path: this.dataset.path,
-            title: this.dataset.title
-          }),
-          success: function (data) {
-            render($el, data && data.count);
-          },
-          error: function () {
-            render($el, 0);
-          }
-        });
-      });
-      return;
-    }
-
-    var paths = $nodes.map(function () { return this.dataset.path; }).get();
-    $.ajax({
-      url: API + '/post_view',
-      type: 'GET',
-      traditional: true,
-      data: { path: paths },
-      success: function (data) {
-        var views = (data && data.views) || {};
-        $nodes.each(function () {
-          render($(this), views[this.dataset.path]);
-        });
-      },
-      error: function () {
-        $nodes.each(function () { render($(this), 0); });
-      }
-    });
-  });
-}
-</script>
-
-
-
-    <span class="post-meta-item" title="本文字数">
-      <span class="post-meta-item-icon">
-        <i class="far fa-file-lines"></i>
-      </span>
-      <span class="post-meta-item-text">本文字数：</span>
-      <span>3k</span>
-    </span>
-    <span class="post-meta-item" title="阅读时长">
-      <span class="post-meta-item-icon">
-        <i class="far fa-clock"></i>
-      </span>
-      <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>11 分钟</span>
-    </span>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-          <h2 id="摘要">摘要</h2>
-<ul class="lvl-0">
-<li class="lvl-2">本文写 <a target="_blank" rel="noopener" href="https://github.com/colbymchenry/codegraph">CodeGraph</a> 的安装、把 MCP 接到 Cursor 等 Agent、给项目建索引，以及日常用 <code>codegraph_explore</code> / CLI 查符号、调用链和改动影响面。索引落在项目本地的 <code>.codegraph/</code>，不上传代码。</li>
-<li class="lvl-2">操作环境按 <strong>macOS</strong>，CLI 按 <strong><code>@colbymchenry/codegraph</code> 1.6.2</strong>。Linux / Windows 安装命令一并给出；Agent 侧以 Cursor 为主，顺带覆盖 Claude Code、Codex CLI、opencode 等安装器支持的目标。</li>
-<li class="lvl-2"><a target="_blank" rel="noopener" href="https://colbymchenry.github.io/codegraph/getting-started/quickstart/">Get Started</a>，<a target="_blank" rel="noopener" href="https://colbymchenry.github.io/codegraph/getting-started/installation/">Installation</a>，<a target="_blank" rel="noopener" href="https://colbymchenry.github.io/codegraph/reference/cli/">CLI</a>，<a target="_blank" rel="noopener" href="https://colbymchenry.github.io/codegraph/reference/mcp-server/">MCP Server</a>，<a target="_blank" rel="noopener" href="https://colbymchenry.github.io/codegraph/reference/integrations/">Integrations</a>。同系列流量追踪见 <a href="/2026/06/15/vibe-coding-trace/" title="记录 Claude Code、OpenCode、Codex-Cli 的 请求&#x2F;响应 数据">记录 Claude Code、OpenCode、Codex-Cli 的 请求&#x2F;响应 数据</a>。</li>
-</ul>
-          <!--noindex-->
-            <div class="post-button">
-              <a class="btn" href="/2026/11/09/codegraph/#more" rel="contents">
-                阅读全文 &raquo;
-              </a>
-            </div>
-          <!--/noindex-->
-        
-      
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-</div>
-
-
-
-
   <nav class="pagination">
     <a class="extend prev" rel="prev" title="上一页" aria-label="上一页" href="/"><i class="fa fa-angle-left"></i></a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><span class="space">&hellip;</span><a class="page-number" href="/page/36/">36</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/3/"><i class="fa fa-angle-right"></i></a>
   </nav>
@@ -3171,7 +3167,7 @@ if (!window.__postViewReady) {
       <i class="fa fa-coffee"></i>
     </span>
       <span>站点阅读时长 &asymp;</span>
-    <span title="站点阅读时长">65:09</span>
+    <span title="站点阅读时长">65:34</span>
   </span>
 </div>
 <div class="busuanzi-count">
