@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon.ico">
+  <link rel="mask-icon" href="/favicon.ico" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/blue/pace-theme-minimal.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous" defer></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"blog.hanqunfeng.com","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"base16/atelier-seaside-light","dark":"tomorrow-night-bright"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":true,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="摘要  本文写自建 GitLab（Linux 包 &#x2F; Omnibus 部署）安装完成后，管理员首次登录要做的事：登录、修改初始密码、补全邮箱、设置界面语言、创建 Personal Access Token，以及处理管理员后台出现的两条安全提示。 两条提示分别是：Check the restrictions for new users（允许任何人注册）和 Web IDE single origin">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GitLab 管理员首次登录：改密码、语言设置与两条安全提示处理">
+<meta property="og:url" content="https://blog.hanqunfeng.com/2026/12/10/gitlab-admin-first-login/index.html">
+<meta property="og:site_name" content="飘逸峰的博客">
+<meta property="og:description" content="摘要  本文写自建 GitLab（Linux 包 &#x2F; Omnibus 部署）安装完成后，管理员首次登录要做的事：登录、修改初始密码、补全邮箱、设置界面语言、创建 Personal Access Token，以及处理管理员后台出现的两条安全提示。 两条提示分别是：Check the restrictions for new users（允许任何人注册）和 Web IDE single origin">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-10T05:29:52.000Z">
+<meta property="article:modified_time" content="2026-12-10T08:17:35.162Z">
+<meta property="article:author" content="飘逸峰">
+<meta property="article:tag" content="git">
+<meta property="article:tag" content="gitlab">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://blog.hanqunfeng.com/2026/12/10/gitlab-admin-first-login/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://blog.hanqunfeng.com/2026/12/10/gitlab-admin-first-login/","path":"2026/12/10/gitlab-admin-first-login/","title":"GitLab 管理员首次登录：改密码、语言设置与两条安全提示处理"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>GitLab 管理员首次登录：改密码、语言设置与两条安全提示处理 | 飘逸峰的博客</title>
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GWTEYMZ5M8"></script>
+  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-GWTEYMZ5M8","only_pageview":false,"measure_protocol_api_secret":null}</script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
+
+  <script src="/js/third-party/analytics/baidu-analytics.js" defer></script>
+  <script async src="https://hm.baidu.com/hm.js?e5cd6c30fc944bddf6ed6ae96edc722b"></script>
+
+
+
+
+
+
+
+  
+  <script size="300" alpha="0.6" zIndex="-1" src="https://cdnjs.cloudflare.com/ajax/libs/ribbon.js/1.0.2/ribbon.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/7.2.1/pangu.umd.js" integrity="sha256-kRsxecBnwG6mULFPe2E6UKnNm8XfDOuDwCOprjLZuX8=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"dark","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+  <script src="/js/third-party/pace.js" defer></script>
+
+
+  
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha256-UF1fgpAiu3tPJN/uCqEUHNe7pnr+QR0SQDNfgglgtcM=" crossorigin="anonymous">
+  <script class="next-config" data-name="katex" type="application/json">{"copy_tex_js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/copy-tex.min.js","integrity":"sha256-Us54+rSGDSTvIhKKUs4kygE2ipA0RXpWWh0/zLqw3bs="}}</script>
+  <script src="/js/third-party/math/katex.js" defer></script>
+
+
+<META http-equiv="Pragma" content="no-cache">
+<META http-equiv="Cache-Control" content="no-cache">
+<META http-equiv="Expire" content="0">
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="/js-expand/httpToHttps.js"></script>
+<meta name="keywords" content="hanqf,hanqunfeng,飘逸峰的博客,Java,Spring,SpringBoot,linux,Mysql">
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="飘逸峰的博客" type="application/atom+xml">
+<style>.darkmode--activated{--body-bg-color:#282828;--content-bg-color:#333;--card-bg-color:#555;--text-color:#ccc;--blockquote-color:#bbb;--link-color:#ccc;--link-hover-color:#eee;--brand-color:#ddd;--brand-hover-color:#ddd;--table-row-odd-bg-color:#282828;--table-row-hover-bg-color:#363636;--menu-item-bg-color:#555;--btn-default-bg:#222;--btn-default-color:#ccc;--btn-default-border-color:#555;--btn-default-hover-bg:#666;--btn-default-hover-color:#ccc;--btn-default-hover-border-color:#666;--highlight-background:#282b2e;--highlight-foreground:#a9b7c6;--highlight-gutter-background:#34393d;--highlight-gutter-foreground:#9ca9b6}.darkmode--activated img{opacity:.75}.darkmode--activated img:hover{opacity:.9}.darkmode--activated code{color:#69dbdc;background:0 0}button.darkmode-toggle{z-index:9999}.darkmode-ignore,img{display:flex!important}.beian img{display:inline-block!important}</style></head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">飘逸峰的博客</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Spring--Java程序员的春天</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa-solid fa-house fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa-solid fa-table-cells fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa-solid fa-box-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-tags"><a href="/tags" rel="section"><i class="fa-solid fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-book"><a href="/book/" rel="section"><i class="fa-solid fa-book fa-fw"></i>资料</a></li><li class="menu-item menu-item-rss"><a href="/atom.xml" rel="section"><i class="fa-solid fa-rss fa-fw"></i>RSS</a></li><li class="menu-item menu-item-hot"><a href="/hot/" rel="section"><i class="fa-solid fa-signal fa-fw"></i>阅读排行榜</a></li><li class="menu-item menu-item-charts"><a href="/charts/" rel="section"><i class="fa-solid fa-chart-bar fa-fw"></i>统计图</a></li><li class="menu-item menu-item-lastmod"><a href="/lastmod/" rel="section"><i class="fa-solid fa-pen-to-square fa-fw"></i>最新更新列表</a></li><li class="menu-item menu-item-comments"><a href="https://github.com/hanqunfeng/blog_comments/issues" rel="section" target="_blank"><i class="fa-solid fa-comments fa-fw"></i>评论</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+<link rel="stylesheet" href="/calendar/calendar.css">
+<script src="/calendar/calendar.js"></script>
+
+
+<style>
+#img_css {
+    cursor:pointer;
+    width: 100%;
+    text-align:center;
+    margin: 0 auto;
+    padding: 0px 0px 0px 0px;
+}
+
+
+
+.calendar-ct ul,.calendar-ct ol,.calendar-ct li {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#calendarDiv {
+    width: 200px;
+    margin: 0px auto;
+}
+
+#toast{
+    padding: 4px;
+    width: 800px;
+    background-color: rgb(255, 128, 142);
+    
+    position: fixed;
+    z-index: 25;
+    display: block;
+    left: 0;
+    right: 0;
+    top: 400px;
+    margin: auto;
+    white-space: nowrap;
+    overflow: hidden;
+    border-top-right-radius: 0px;
+    border-bottom-right-radius:40px;
+    border-bottom-left-radius:0px;
+    border-top-left-radius:40px;
+}
+.titleContent {
+    text-decoration:none;
+    border-bottom-color:#fff;
+    
+    color: #fff;
+    font-size: 20px;
+    margin-left:4px;
+}
+.titleIco {
+    margin-left:40px;
+}
+
+.over {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0px;
+    margin: auto;
+}
+
+.month-items {
+    padding-left:4px;
+}
+
+.have.have2.have3.have4{
+    color: #69dbdc!important;
+}
+
+.month-now {
+    background: none !important;
+    padding: 4px 0px 4px 3px; /* 上（top）、右（right）、下（bottom）、左（left） */
+    font:  500 14px sans-serif !important;
+}
+
+i.xiu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 8px;
+    color: #F43;
+    padding: 0 0;
+    margin: 0 0;
+}
+i.ban {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 8px;
+    color: #999;
+    padding: 0 0;
+    margin: 0 0;
+}
+
+.xiu-ban {
+    font-size: 12px;
+}
+</style>
+
+<div id="img_css">
+
+
+
+
+
+<img src="/images_glob/jiaoshijie.jpeg" id="img_910" style="display: none !important;"/>
+<img src="/images_glob/9_18.png" id="img_918" style="display: none !important;"/>
+<img src="/images_glob/9_30.jpeg" id="img_930" style="display: none !important;"/>
+<img src="/images_glob/10_1.png" id="img_101" style="display: none !important;"/>
+<img src="/images_glob/zhongqiujie.jpg" id="img_zqj" style="display: none !important;"/>
+<img src="/images_glob/duanwujie.jpg" id="img_dwj" style="display: none !important;"/>
+<img src="/images_glob/yuanxiaojie.jpeg" id="img_yxj" style="display: none !important;"/>
+<img src="/images_glob/yuandan.jpeg" id="img_yd" style="display: none !important;"/>
+<img src="/images_glob/qingmingjie.jpeg" id="img_qmj" style="display: none !important;"/>
+<img src="/images_glob/5_1.jpeg" id="img_51" style="display: none !important;"/>
+<img src="/images_glob/9_3.png" id="img_93" style="display: none !important;"/>
+<img src="/images_glob/8_15.png" id="img_815" style="display: none !important;"/>
+<img src="/images_glob/new_year.png" id="img_new_year" style="display: none !important;" />
+<img src="/images_glob/chuxi.png" id="img_cx" style="display: none !important;" />
+<img src="/images_glob/12_13.jpeg" id="img_1213" style="display: none !important;" />
+<img src="/images_glob/qixi.jpeg" id="img_qx" style="display: none !important;" />
+<img src="/images_glob/chongyang.jpg" id="img_cyj" style="display: none !important;" />
+<img src="/images_glob/7_1.jpeg" id="img_71" style="display: none !important;" />
+<img src="/images_glob/8_1.png" id="img_81" style="display: none !important;" />
+<img src="/images_glob/6_1.png" id="img_61" style="display: none !important;" />
+
+
+<img src="/images_glob/2024.png" id="img_year" style="display: none !important;" />
+
+
+
+
+</div>
+
+<div id="calendarDiv">
+    <div id="ca" style="margin-bottom: 10px;">
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    jQuery(function ($) {
+	  $('#img_css').click(function(){
+                location.href = "/404";
+      });
+
+    let date = new Date();
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    console.log(year,month,day);
+
+     // 显示当前年份图片
+    $("#img_year").attr("src", "/images_glob/" + year + ".png");
+    $("#img_year").show();
+
+    // 阳历节日、纪念日
+    // 显示9月3日抗战胜利纪念日图片
+    if(month==9 && day==3){
+        $("#img_93").show();
+    }
+    // 显示918图片
+    else if(month==9 && day==18){
+        $("#img_918").show();
+    }
+    // 显示9月30日烈士纪念日图片
+    else if(month==9 && day==30){
+        $("#img_930").show();
+    }
+    // 显示9月10日教师节图片
+    else if(month==9 && day==10){
+        $("#img_910").show();
+    }
+    // 显示10月1日国庆节图片
+    else if(month==10 && (day >= 1 && day <= 7)){
+        $("#img_101").show();
+    }
+    // 显示5月1日劳动节图片
+    else if(month==5 && (day >= 1 && day <= 5)){
+        $("#img_51").show();
+    }
+    // 显示6月1日儿童节图片
+    else if(month==6 && day==1){
+        $("#img_61").show();
+    }
+    // 显示清明节图片
+    else if(month==4 && (day >= 4 && day <= 6)){
+        $("#img_qmj").show();
+    }
+    // 显示元旦图片
+    else if(month==1 && day==1){
+        $("#img_yd").show();
+    }
+    // 显示建党节图片
+    else if(month==7 && day==1){
+        $("#img_71").show();
+    }
+    // 显示建军节图片
+    else if(month==8 && day==1){
+        $("#img_81").show();
+    }
+    // 显示日本投降日图片
+    else if(month==8 && day==15){
+        $("#img_815").show();
+    }
+    // 显示国家公祭日图片
+    else if(month==12 && day==13){
+        $("#img_1213").show();
+    }
+    // 其它日期不显示任何图片
+    else{
+        $("#img_93").hide();
+        $("#img_918").hide();
+        $("#img_930").hide();
+        $("#img_910").hide();
+        $("#img_101").hide();
+        $("#img_qmj").hide();
+        $("#img_yd").hide();
+        $("#img_51").hide();
+        $("#img_61").hide();
+        $("#img_71").hide();
+        $("#img_81").hide();
+        $("#img_815").hide();
+        $("#img_1213").hide();
+    }
+
+    // 农历节日、纪念日
+    // 将“初一”“初二”…“十五”映射成数字 1~15
+    const dayMap = {
+        "初一": 1, "初二": 2, "初三": 3, "初四": 4, "初五": 5,
+        "初六": 6, "初七": 7, "初八": 8, "初九": 9, "初十": 10,
+        "十一": 11, "十二": 12, "十三": 13, "十四": 14, "十五": 15
+    };
+    let monthStr = date.getMonth() + 1 < 10 ? "0" + (date.getMonth() + 1) : date.getMonth() + 1;
+    let dayStr = date.getDate() < 10 ? "0" + date.getDate() : date.getDate();
+    var fulltime = year + "-" + monthStr + "-" + dayStr;
+    $.ajax({
+        url: 'https://wannianli.hanqunfeng.com/get_data?date='+fulltime,
+        type: 'GET',
+        async: false,  // 设置 async 参数为 false
+        success: function(data) {
+            
+            
+            const nlMonth = data.wnl_nl_month;
+            const nlDay = data.wnl_nl_day;
+            // 除夕：优先用万年历 holidays 字段（兼容小月廿九 / 大月三十）
+            if(data.wnl_holidays && data.wnl_holidays.indexOf("除夕") !== -1){
+                $("#img_cx").show();
+            }
+            // 中秋节
+            else if(nlMonth == "八月" && nlDay == "十五"){
+                $("#img_zqj").show();
+            }
+            // 端午节
+            else if(nlMonth == "五月" && nlDay == "初五"){
+                $("#img_dwj").show();
+            }
+            // 七夕
+            else if(nlMonth == "七月" && nlDay == "初七"){
+                $("#img_qx").show();
+            }
+            // 重阳节
+            else if(nlMonth == "九月" && nlDay == "初九"){
+                $("#img_cyj").show();
+            }
+            // 元宵节
+            else if(nlMonth == "正月" && nlDay == "十五"){
+                $("#img_yxj").show();
+            }
+            // 农历新年
+            else if(nlMonth == "正月" && (dayMap[nlDay] >=1 && dayMap[nlDay] <=14)){
+                $("#img_new_year").show();
+            }
+            // 其它日期不显示任何图片
+            else {
+                $("#img_cx").hide();
+                $("#img_zqj").hide();
+                $("#img_dwj").hide();
+                $("#img_qx").hide();
+                $("#img_cyj").hide();
+                $("#img_yxj").hide();
+                $("#img_new_year").hide();
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('请求失败:', status, error);
+        }
+    });
+
+
+
+      function coverLayer(tag) {
+        var overContainer = $('<div class=over></div>');//蒙层
+        with (overContainer) {
+            if (tag == 1) {
+                appendTo("body");
+                css('height', $(document).height());
+                css('display', 'block');
+                css('opacity', 1);
+                css("background-color", "#FFFFFF");
+                css("background-color", "rgba(0,0,0,0.7)");  //蒙层透明度
+            } else {
+                css('display', 'none');
+
+            }
+        }
+
+      overContainer.click(function(){
+        coverLayer(0);
+        $(".over").remove();
+        $(".toast").hide(transtime);
+        $("#toast").html("");
+      });
+    }
+
+
+      //获取当前网址，如： http://localhost:8083/uimcardprj/share/meun.jsp
+      var curWwwPath = window.document.location.href;
+      //获取主机地址之后的目录，如： uimcardprj/share/meun.jsp
+      var pathName = window.document.location.pathname;
+      var pos = curWwwPath.indexOf(pathName);
+      //获取主机地址，如： http://localhost:8083
+      var localhostPaht = curWwwPath.substring(0, pos);
+      head = localhostPaht;
+      transtime=300; // dong
+
+      function getCountByDate(date,view){
+        var dateObj = new Date(date);
+        var keytime = dateObj.getFullYear() + "-" + (dateObj.getMonth() + 1);
+        
+        
+        let mycalendarElement = mycalendar[keytime];
+        
+        let n = 0;
+        if(view=="month"){
+            if (mycalendarElement && mycalendarElement.length !== undefined) {
+                n = mycalendarElement.length;
+            }
+        }else{
+            if (mycalendarElement && mycalendarElement.length !== undefined) {
+                for (var i = 0; i < mycalendarElement.length; i++) {
+                    let ordertime = mycalendarElement[i]["date"].substring(0, 10);
+                    if (date == ordertime) {
+                        n++;
+                    }
+                }
+            }
+        }
+        
+        return n;
+      }
+       // 初始化班休数据
+       ban_xiu_data = null;
+       // 获取当前时间戳（毫秒级）
+       const timestamp = Date.now();
+       if(!ban_xiu_data){
+          $.ajax({
+            url: '/ban_xiu.json?timestamp='+ timestamp,
+            type: 'GET',
+            async: false,  // 设置 async 参数为 false
+            dataType: "json",
+            success: function(data) {
+                ban_xiu_data = data;
+                //console.log(ban_xiu_data)
+                //console.log(ban_xiu_data['2021-01-01'])
+            },
+            error: function(xhr, status, error) {
+                console.error('请求失败:', status, error);
+            }
+        });
+       }
+
+
+       $('#ca').calendar({
+        width: 200,
+        height: 200,
+        onMouseenter: function (view, date, data) {
+          
+
+          let year = date.getFullYear();
+          let month = date.getMonth() + 1 < 10 ? "0" + (date.getMonth() + 1) : date.getMonth() + 1;
+          let day = date.getDate() < 10 ? "0" + date.getDate() : date.getDate();
+          var fulltime = year + "-" + month + "-" + day;
+          let n = 0;
+
+          let self = this;
+
+          if (view == "month") {
+                n = getCountByDate(fulltime,view);
+                if(n>0){
+                  $(this).attr('title','创作[' + n + ']篇');
+                }else if(n==0){
+                  $(this).attr('title','');
+                }
+            } else {
+
+                let this_title = $(self).attr('title')
+                if(this_title){
+                    fulltime = this_title.substring(0,10);
+                }
+                n = getCountByDate(fulltime,view);
+                if(n==0){
+
+                    // 发送同步 GET 请求
+                    //$.ajax({
+                    //    url: 'https://yinli.hanqunfeng.com/lunar?date='+fulltime,
+                    //    type: 'GET',
+                    //   async: false,  // 设置 async 参数为 false
+                    //    success: function(data) {
+                    //        
+                    //        
+                    //        $(self).attr('title',fulltime + "," + '农历[' + data.data.gzYear + '年' + data.data.IMonthCn + data.data.IDayCn + '#' + data.data.Animal + ']');
+
+                    //    },
+                    //    error: function(xhr, status, error) {
+                    //        console.error('请求失败:', status, error);
+                    //    }
+                    //});
+
+                    $.ajax({
+                        url: 'https://wannianli.hanqunfeng.com/get_data?date='+fulltime,
+                        type: 'GET',
+                        async: false,  // 设置 async 参数为 false
+                        success: function(data) {
+                            
+                            
+                            if(data.wnl_holidays=='None'){
+                                $(self).attr('title',fulltime + "," + '农历[' + data.wnl_nl_year  + data.wnl_nl_month + data.wnl_nl_day + '#' + data.wnl_animal_year + ']');
+                            }else{
+                                $(self).attr('title',fulltime + "[" + data.wnl_holidays + "]" + "," + '农历[' + data.wnl_nl_year  + data.wnl_nl_month + data.wnl_nl_day + '#' + data.wnl_animal_year + ']');
+                            }
+
+
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('请求失败:', status, error);
+                        }
+                    });
+                }
+                else if(n>0){
+                  $(this).attr('title',fulltime + "," + '创作[' + n + ']篇->点击查看');
+                }
+
+
+            }
+        },
+        onSelected: function (view, date, data) {   // 点击事件
+            //console.log(view, date, data);
+            //if(date == 'Invalid Date'){
+              //  date = new Date();
+            //}
+            //console.log(view, date, data);
+
+            if (view == "month") {
+                
+                let fullYear = date.getFullYear();
+                monthTag(fullYear, date.getMonth() + 1);
+            } else {
+                let year = date.getFullYear();
+                let month = date.getMonth() + 1 < 10 ? "0" + (date.getMonth() + 1) : date.getMonth() + 1;
+                let day = date.getDate() < 10 ? "0" + date.getDate() : date.getDate();
+                var fulltime = year + "-" + month + "-" + day;
+                var keytime = year + "-" + (date.getMonth() + 1);
+                let mycalendarElement = mycalendar[keytime];
+                $(".toast").hide(transtime);
+                $("#toast").html("");
+
+                coverLayer(0);
+                $(".over").remove();
+
+                //创建一个空数组，用于存放有文章的日期
+                let mycalendar_ordertimes = [];
+
+                let n = 0;
+                if (mycalendarElement && mycalendarElement.length !== undefined) {
+                    for (var i = 0; i < mycalendarElement.length; i++) {
+                        let ordertime = mycalendarElement[i]["date"].substring(0, 10);
+                        //将ordertime添加到mycalendar_ordertimes数组中
+                        mycalendar_ordertimes.push(ordertime);
+
+                        if (fulltime == ordertime) {
+                            n++;
+                            if(n==1){
+                            coverLayer(1);
+                            autoWidth();
+                            $(".toast").show(transtime);
+                            }
+                            
+
+                            var title = mycalendarElement[i]["title"];
+                            var link = head + mycalendarElement[i]["link"];
+                            $("#toast").append('<i class="fas fa-circle titleIco"></i> <a class="titleContent"' + 'href="' + link + '">' + title + '</a><br/>');
+                            
+                        }
+                    }
+                }
+                n = 0;
+
+                //判断mycalendar_ordertimes数组中是否包含fulltime，不包含就打开万年历页面
+                if(mycalendar_ordertimes.indexOf(fulltime) == -1){
+                    window.open("https://www.wnl.cc/"+year+"/"+month+day+".html", "_new");
+                }
+            }
+        }
+    });
+    });
+
+    function autoWidth(){
+      var windowWidth = $(document).width();
+      if(windowWidth <= 1000){
+        $(".toast").css('width','80%');
+      }
+    }
+
+    function resolveyear() { // 准备数据
+        var currentyear = getCurrentyear();
+        var currentmonth = getCurrentmonth();
+        
+        gblmonth = currentmonth;
+        if (currentmonth == 13) { // 首次加载，需要延时
+            setCurrentmonth(1); // 首次以后不延时直接执行
+            setTimeout(function () {
+                $("#ca").append('<div id="toast" class="toast"></div>');
+                $(".toast").hide();
+                if (mycalendar) {
+                    monthTag(currentyear);
+                } else {
+                    
+                }
+            }, 2000);
+        } else {
+            monthTag(currentyear, null);
+        }
+    }
+
+    // 对月份进行设置，json文件中存在的才显示
+    function monthTag(currentyear, date) {
+        
+
+        // 此处对当前月份下的日子进行匹配
+        if (date) {
+            var month = date;
+        } else {
+            var currentData = new Date();
+            var month = currentData.getMonth() + 1;
+        }
+
+        removeHaveClass();
+        // debugger;
+        var flag = true;
+        var mycalValue = new Array()
+        for (let i = 1; i <= 12; i++) {
+            if (mycalendar[currentyear + "-" + i]) {
+                
+                addHaveClass(i);
+
+
+                if (flag) { // 只在内部循环一次，当前页的数据后就不再管了
+                    flag = false;
+                    if (mycalendar[currentyear + "-" + month]) {
+                        for (var j = 0; j < mycalendar[currentyear + "-" + month].length; j++) {
+                            var pagedata = mycalendar[currentyear + "-" + month][j];
+                            var needdate = pagedata["date"].substring(8, 10);
+                            if (needdate < 10) {
+                                needdate = needdate.replace(0, "");
+                            }
+                            mycalValue[j] = needdate; // 存到一个数组中备用
+                            
+                        }
+                    }
+                }
+            }
+        }
+        
+        resolveday(month, mycalValue, currentyear);
+    }
+
+    function formatDate(year, month, day) {
+        // 检查 month 是否为 1
+        if (month < 10) {
+            month = "0" + month;
+        }
+        // 检查 day 是否为 1
+        if (day < 10) {
+            day = "0" + day;
+        }
+        // 返回格式化后的日期
+        
+        return year + "-" + month + "-" + day;
+    }
+
+
+    // 对月份下的日期进行渲染
+    function resolveday(month, mycalValue, currentyear) {
+        $(".toast").hide("transtime");
+
+        var precurrentyear=currentyear;
+        var nextcurrentyear=currentyear;
+        
+        //当前月份及之后的月份都是 undefined
+        if(month === undefined){
+            //这里只初始化了当前月份，之后的月份还是不能初始化，就会导致后面获取不到对应的 $("#cal" + month) 对象
+            month = new Date().getMonth()+1;
+        }
+        var preMonth = month - 1 > 0 ? month - 1 : 12;
+        var nextMonth = month + 1 > 12 ? 1 : month + 1;
+        if (preMonth==12) {
+            precurrentyear = currentyear - 1;
+        }
+        if(nextMonth==1){
+            nextcurrentyear = currentyear + 1;
+        }
+        
+
+        let attr = $("#cal" + month).children("li");
+
+        // if (preMonth != 1 && nextMonth != 1) { // 没有年份的跳跃
+            var prevalue =judgeMonth(precurrentyear,preMonth); // 前一个月存在的数据
+            var nextvalue =judgeMonth(nextcurrentyear,nextMonth); // 后一个月存在的数据
+            jQuery.each(attr, function () {
+                let emptclass = jQuery(this).attr("class");
+                //console.log("emptclass",emptclass);
+                if (emptclass) {
+                    if(emptclass=="old"){ // 前一个月的数据
+                     var dayVal = jQuery(this).text().replace("休", "").replace("班", "");
+                     if (prevalue.indexOf(dayVal) > -1) { // 存在于数组之中,给当天的日期加一个样式
+                         jQuery(this).css("color","#FF808E");
+                     }
+                     dateStr = formatDate(precurrentyear,preMonth,dayVal);
+                     jQuery(this).attr('title',dateStr);
+
+                     if(ban_xiu_data){
+                        if(ban_xiu_data[dateStr] == '班'){
+                            if(jQuery(this).find('i').length == 0){
+                                jQuery(this).addClass('xiu-ban');
+                                jQuery(this).prepend('<i class="ban">班</i>');
+                            }
+                        }
+                        if(ban_xiu_data[dateStr] == '休'){
+                            if(jQuery(this).find('i').length == 0){
+                                jQuery(this).addClass('xiu-ban');
+                                jQuery(this).prepend('<i class="xiu">休</i>');
+                            }
+                        }
+                    }
+
+                 } else if(emptclass=="new"){
+                    var dayVal = jQuery(this).text().replace("休", "").replace("班", "");
+                    if (nextvalue.indexOf(dayVal) > -1) { // 存在于数组之中,给当天的日期加一个样式
+                        jQuery(this).css("color","#FF808E");
+                    }
+                    dateStr = formatDate(nextcurrentyear,nextMonth,dayVal);
+                    jQuery(this).attr('title',dateStr);
+
+                    if(ban_xiu_data){
+                        if(ban_xiu_data[dateStr] == '班'){
+                            if(jQuery(this).find('i').length == 0){
+                                jQuery(this).addClass('xiu-ban');
+                                jQuery(this).prepend('<i class="ban">班</i>');
+                            }
+                        }
+                        if(ban_xiu_data[dateStr] == '休'){
+                            if(jQuery(this).find('i').length == 0){
+                                jQuery(this).addClass('xiu-ban');
+                                jQuery(this).prepend('<i class="xiu">休</i>');
+                            }
+                        }
+                    }
+
+                 }else if(emptclass.includes("now")){
+                    var dayVal = jQuery(this).text().replace("休", "").replace("班", "");
+                    if (mycalValue.indexOf(dayVal) > -1) { // 存在于数组之中,给当天的日期加一个样式
+                        jQuery(this).css("color","#0088FF");
+                    }
+                    //console.log(currentyear,month,dayVal)
+                    dateStr = formatDate(currentyear,month,dayVal);
+
+                    jQuery(this).attr('title',dateStr);
+
+                    if(ban_xiu_data){
+                        if(ban_xiu_data[dateStr] == '班'){
+                            if(jQuery(this).find('i').length == 0){
+                                jQuery(this).addClass('xiu-ban');
+                                jQuery(this).prepend('<i class="ban">班</i>');
+                            }
+                        }
+                        if(ban_xiu_data[dateStr] == '休'){
+                            if(jQuery(this).find('i').length == 0){
+                                jQuery(this).addClass('xiu-ban');
+                                jQuery(this).prepend('<i class="xiu">休</i>');
+                            }
+                        }
+                    }
+
+                 }
+
+                }else {
+                    var dayVal = jQuery(this).text().replace("休", "").replace("班", "");
+                    if (mycalValue.indexOf(dayVal) > -1) { // 存在于数组之中,给当天的日期加一个样式
+                        jQuery(this).css("color","#FF808E");
+                    }
+                    dateStr = formatDate(currentyear,month,dayVal);
+                    //console.log(dateStr);
+                    jQuery(this).attr('title',dateStr);
+                    if(ban_xiu_data){
+                        if(ban_xiu_data[dateStr] == '班'){
+                            if(jQuery(this).find('i').length == 0){
+                                jQuery(this).addClass('xiu-ban');
+                                jQuery(this).prepend('<i class="ban">班</i>');
+                            }
+                        }
+                        if(ban_xiu_data[dateStr] == '休'){
+                            if(jQuery(this).find('i').length == 0){
+                                jQuery(this).addClass('xiu-ban');
+                                jQuery(this).prepend('<i class="xiu">休</i>');
+                            }
+                        }
+                    }
+
+                }
+            });
+        // }
+    }
+
+    function judgeMonth(currentyear,month) { // 解析当前年份与月份中存在的文章
+        
+        var Value = new Array();
+        if (mycalendar[currentyear + "-" + month]) {
+            for (var j = 0; j < mycalendar[currentyear + "-" + month].length; j++) {
+                var pagedata = mycalendar[currentyear + "-" + month][j];
+                var needdate = pagedata["date"].substring(8, 10);
+                if (needdate < 10) {
+                    needdate = needdate.replace(0, "");
+                }
+                Value[j] = needdate; // 存到一个数组中备用
+            }
+        }
+        
+        return Value;
+    }
+
+    // 相对当前月份的上一月与下一月判断解析
+    function nextMonth() {
+        $(".toast").hide("transtime");
+        monthTag(getCurrentyear(), getCurrentmonth());
+    }
+
+    function preMonth() {
+        $(".toast").hide("transtime");
+        monthTag(getCurrentyear(), getCurrentmonth());
+    }
+
+    function retuenday() {
+        if (mycalendar) {
+            monthTag(getCurrentyear(), getCurrentmonth());
+        }
+    }
+
+    // 日历控件自适应窗口大小
+      var tid;
+      var refreshRem = function () {
+        var windowWidth = $(document).width();
+        if (windowWidth >= 992) {
+            $('#calendarDiv').show();
+        } else {
+            $('#calendarDiv').hide();
+        }
+      };
+      addEventListener('resize', function () {
+               clearTimeout(tid);
+               tid = setTimeout(refreshRem, 300);
+           }, false);
+      addEventListener('pageshow', function (e) {
+               if (e.persisted) {
+                   clearTimeout(tid);
+                   tid = setTimeout(refreshRem, 300);
+               }
+           }, false);
+      refreshRem();
+
+</script>
+
+
+
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%91%98%E8%A6%81"><span class="nav-number">1.</span> <span class="nav-text">摘要</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E9%A6%96%E6%AC%A1%E7%99%BB%E5%BD%95"><span class="nav-number">2.</span> <span class="nav-text">一、首次登录</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E4%BF%AE%E6%94%B9-root-%E5%AF%86%E7%A0%81"><span class="nav-number">3.</span> <span class="nav-text">二、修改 root 密码</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E8%A1%A5%E5%85%A8-root-%E9%82%AE%E7%AE%B1"><span class="nav-number">4.</span> <span class="nav-text">三、补全 root 邮箱</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E8%AE%BE%E7%BD%AE%E7%95%8C%E9%9D%A2%E8%AF%AD%E8%A8%80"><span class="nav-number">5.</span> <span class="nav-text">四、设置界面语言</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E5%88%9B%E5%BB%BA-Personal-Access-Token"><span class="nav-number">6.</span> <span class="nav-text">五、创建 Personal Access Token</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-%E5%88%9B%E5%BB%BA-Fine-grained-token%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89"><span class="nav-number">6.1.</span> <span class="nav-text">5.1 创建 Fine-grained token（推荐）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-%E5%88%9B%E5%BB%BA-Legacy-token"><span class="nav-number">6.2.</span> <span class="nav-text">5.2 创建 Legacy token</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-3-%E4%BD%BF%E7%94%A8-Token"><span class="nav-number">6.3.</span> <span class="nav-text">5.3 使用 Token</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E6%8F%90%E7%A4%BA%E4%B8%80%EF%BC%9ACheck-the-restrictions-for-new-users"><span class="nav-number">7.</span> <span class="nav-text">六、提示一：Check the restrictions for new users</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%84%E7%90%86%E5%8A%9E%E6%B3%95"><span class="nav-number">7.1.</span> <span class="nav-text">处理办法</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E6%8F%90%E7%A4%BA%E4%BA%8C%EF%BC%9AWeb-IDE-single-origin-fallback-is-enabled"><span class="nav-number">8.</span> <span class="nav-text">七、提示二：Web IDE single origin fallback is enabled</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%84%E7%90%86%E5%8A%9E%E6%B3%95-2"><span class="nav-number">8.1.</span> <span class="nav-text">处理办法</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E5%85%B6%E4%BB%96%E5%80%BC%E5%BE%97%E9%A1%BA%E6%89%8B%E5%AE%8C%E6%88%90%E7%9A%84%E9%85%8D%E7%BD%AE"><span class="nav-number">9.</span> <span class="nav-text">八、其他值得顺手完成的配置</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E9%A6%96%E6%AC%A1%E7%99%BB%E5%BD%95%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95"><span class="nav-number">10.</span> <span class="nav-text">九、首次登录检查清单</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83"><span class="nav-number">11.</span> <span class="nav-text">参考</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="飘逸峰"
+      src="/uploads/me.png">
+  <p class="site-author-name" itemprop="name">飘逸峰</p>
+  <div class="site-description" itemprop="description">分享成长与快乐的地方</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">358</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">67</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags">
+        <span class="site-state-item-count">128</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hanqunfeng" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hanqunfeng" rel="noopener me" target="_blank"><i class="fa-brands fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/hanqunfeng/" title="Gitee → https:&#x2F;&#x2F;gitee.com&#x2F;hanqunfeng&#x2F;" rel="noopener me" target="_blank"><i class="fa-brands fa-git fa-fw"></i>Gitee</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+<div class="toBottom">
+<i class="fa-solid fa-circle-arrow-down" aria-hidden="true"></i>
+直达底部
+<i class="fa-solid fa-circle-arrow-down" aria-hidden="true"></i>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa-solid fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="http://tongji.baidu.com/web/welcome/login" title="http:&#x2F;&#x2F;tongji.baidu.com&#x2F;web&#x2F;welcome&#x2F;login" rel="noopener" target="_blank">百度统计</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="http://zhanzhang.baidu.com/" title="http:&#x2F;&#x2F;zhanzhang.baidu.com" rel="noopener" target="_blank">百度站长</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://search.google.com/search-console" title="https:&#x2F;&#x2F;search.google.com&#x2F;search-console" rel="noopener" target="_blank">Google Search Console</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://www.aliyun.com/" title="https:&#x2F;&#x2F;www.aliyun.com" rel="noopener" target="_blank">阿里云</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="http://www.fontawesome.com.cn/faicons/" title="http:&#x2F;&#x2F;www.fontawesome.com.cn&#x2F;faicons&#x2F;" rel="noopener" target="_blank">FontAwsome</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://stackoverflow.com/users/13320506/qunfeng-han" title="https:&#x2F;&#x2F;stackoverflow.com&#x2F;users&#x2F;13320506&#x2F;qunfeng-han" rel="noopener" target="_blank">StackOverflow</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa-solid fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/09/gitlab-ctl-commands/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-09</time>
+        <br>
+      GitLab gitlab-ctl 常用命令速查
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/07/03/gitlab-migrate/" rel="bookmark">
+        <time class="popular-posts-time">2026-07-03</time>
+        <br>
+      【开源工具】GitLab 跨大版本迁移实战：告别逐级升级，一键迁移仓库与用户权限
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/09/gitlab-install-rpm/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-09</time>
+        <br>
+      GitLab 安装指南：CE、EE 与极狐（RPM 系）
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/09/gitlab-https-cert/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-09</time>
+        <br>
+      GitLab 配置 HTTPS 证书指南（Omnibus）
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/07/09/gitlab-api/" rel="bookmark">
+        <time class="popular-posts-time">2026-07-09</time>
+        <br>
+      GitLab API 指南（v3 与 v4 对比）
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://blog.hanqunfeng.com/2026/12/10/gitlab-admin-first-login/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/me.png">
+      <meta itemprop="name" content="飘逸峰">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="飘逸峰的博客">
+      <meta itemprop="description" content="分享成长与快乐的地方">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="GitLab 管理员首次登录：改密码、语言设置与两条安全提示处理 | 飘逸峰的博客">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          GitLab 管理员首次登录：改密码、语言设置与两条安全提示处理
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-12-10 13:29:52 / 修改时间：16:17:35" itemprop="dateCreated datePublished" datetime="2026-12-10T13:29:52+08:00">2026-12-10</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url" rel="index"><span itemprop="name">技术</span></a>
+        </span>
+    </span>
+
+  
+  
+
+  
+
+  <!-- 置顶，精品 -->
+  <span class="post-meta-item post-meta-badges">
+      <span class="post-badge post-badge-top">
+        <i class="fa-solid fa-thumbtack post-badge-icon"></i>
+        <span class="post-badge-text">置顶</span>
+      </span>
+      <span class="post-badge post-badge-essential">
+        <i class="fa-regular fa-newspaper post-badge-icon"></i>
+        <span class="post-badge-text">精品</span>
+      </span>
+  </span>
+
+
+    <span class="post-meta-break"></span>
+
+</div>
+<span title="阅读次数">
+    <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+    </span>
+    <span class="post-meta-item-text">阅读次数：</span>
+    <span class="myself-visitors-count"
+          data-path="2026/12/10/gitlab-admin-first-login/"
+          data-title="GitLab 管理员首次登录：改密码、语言设置与两条安全提示处理" data-incr="1">0</span>
+</span>
+<script>
+if (!window.__postViewReady) {
+  window.__postViewReady = true;
+  jQuery(function ($) {
+    var API = 'https://wannianli.hanqunfeng.com';
+    // var API = 'http://127.0.0.1:5000';
+    var SITE_URL = 'https://blog.hanqunfeng.com';
+    var $nodes = $('.myself-visitors-count');
+    if (!$nodes.length) return;
+
+    function isProd() {
+      try {
+        return window.location.hostname === new URL(SITE_URL).hostname;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function render($el, count) {
+      $el.text(count || 0);
+    }
+
+    // data-incr="1" 仅文章详情页会输出（模板条件：not is_index）。
+    // 列表页 is_index 为 true，不加该属性，只查询次数，避免首页刷一次就把每篇文章都 +1。
+    var $incr = $nodes.filter('[data-incr="1"]');
+    if ($incr.length && isProd()) {
+      $incr.each(function () {
+        var $el = $(this);
+        $.ajax({
+          url: API + '/post_view/incr',
+          type: 'POST',
+          contentType: 'application/json;charset=utf-8',
+          data: JSON.stringify({
+            path: this.dataset.path,
+            title: this.dataset.title
+          }),
+          success: function (data) {
+            render($el, data && data.count);
+          },
+          error: function () {
+            render($el, 0);
+          }
+        });
+      });
+      return;
+    }
+
+    var paths = $nodes.map(function () { return this.dataset.path; }).get();
+    $.ajax({
+      url: API + '/post_view',
+      type: 'GET',
+      traditional: true,
+      data: { path: paths },
+      success: function (data) {
+        var views = (data && data.views) || {};
+        $nodes.each(function () {
+          render($(this), views[this.dataset.path]);
+        });
+      },
+      error: function () {
+        $nodes.each(function () { render($(this), 0); });
+      }
+    });
+  });
+}
+</script>
+
+
+
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>2.7k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>10 分钟</span>
+    </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+<nav class="post-series" aria-label="系列文章">
+  <div class="post-series-head">
+    <span class="post-series-name">GitLab</span>
+    <span class="post-series-index">3 / 7</span>
+  </div>
+  <div class="post-series-jump">
+    <div class="post-series-prev">
+        <a href="/2026/12/10/gitlab-low-memory-config/" rel="prev">上一篇：GitLab 4 GB 内存环境配置：Puma、Sidekiq 与 Swap 调优</a>
+    </div>
+    <div class="post-series-next">
+        <a href="/2026/12/09/gitlab-https-cert/" rel="next">下一篇：GitLab 配置 HTTPS 证书指南（Omnibus）</a>
+    </div>
+  </div>
+  <details class="post-series-toc">
+    <summary>系列目录</summary>
+    <ol>
+        <li>
+          <a href="/2026/12/09/gitlab-install-rpm/">GitLab 安装指南：CE、EE 与极狐（RPM 系）</a>
+        </li>
+        <li>
+          <a href="/2026/12/10/gitlab-low-memory-config/">GitLab 4 GB 内存环境配置：Puma、Sidekiq 与 Swap 调优</a>
+        </li>
+        <li class="is-current">
+          <a href="/2026/12/10/gitlab-admin-first-login/" aria-current="page">GitLab 管理员首次登录：改密码、语言设置与两条安全提示处理</a>
+        </li>
+        <li>
+          <a href="/2026/12/09/gitlab-https-cert/">GitLab 配置 HTTPS 证书指南（Omnibus）</a>
+        </li>
+        <li>
+          <a href="/2026/12/09/gitlab-ctl-commands/">GitLab gitlab-ctl 常用命令速查</a>
+        </li>
+        <li>
+          <a href="/2026/07/03/gitlab-migrate/">【开源工具】GitLab 跨大版本迁移实战：告别逐级升级，一键迁移仓库与用户权限</a>
+        </li>
+        <li>
+          <a href="/2026/07/09/gitlab-api/">GitLab API 指南（v3 与 v4 对比）</a>
+        </li>
+    </ol>
+  </details>
+</nav>
+<h2 id="摘要">摘要</h2>
+<ul class="lvl-0">
+<li class="lvl-2">本文写自建 GitLab（Linux 包 / Omnibus 部署）安装完成后，管理员首次登录要做的事：登录、修改初始密码、补全邮箱、设置界面语言、创建 Personal Access Token，以及处理管理员后台出现的两条安全提示。</li>
+<li class="lvl-2">两条提示分别是：<strong>Check the restrictions for new users</strong>（允许任何人注册）和 <strong>Web IDE single origin fallback is enabled</strong>（Web IDE 启用了单源回退）。</li>
+<li class="lvl-2">界面以 GitLab 17/18 为例，不同版本的中文菜单文字可能略有差异。安装步骤见 <a href="/2026/12/09/gitlab-install-rpm/" title="GitLab 安装指南：CE、EE 与极狐（RPM 系）">GitLab 安装指南：CE、EE 与极狐（RPM 系）</a>。</li>
+</ul>
+<span id="more"></span>
+<h2 id="一、首次登录">一、首次登录</h2>
+<p>GitLab 安装完成后，用内置的 <code>root</code> 账号登录：</p>
+<ul class="lvl-0">
+<li class="lvl-2">
+<p>用户名：<code>root</code></p>
+</li>
+<li class="lvl-2">
+<p>密码：在服务器的 <code>/etc/gitlab/initial_root_password</code> 里</p>
+</li>
+</ul>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> <span class="built_in">cat</span> /etc/gitlab/initial_root_password</span><br></pre></td></tr></table></figure>
+<p>这个文件不会一直保留。GitLab 在安装后的第一次 <code>gitlab-ctl reconfigure</code> 且距安装超过 24 小时时删除它；升级默认会执行 <code>reconfigure</code>，所以第一次升级也可能把它清掉。登录后应尽快改密码，不要长期依赖这个初始密码。</p>
+<p>如果文件已经没了，可以重置 root 密码：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> gitlab-rake <span class="string">&quot;gitlab:password:reset&quot;</span></span><br></pre></td></tr></table></figure>
+<p>命令会提示输入用户名、新密码和确认密码。</p>
+<h2 id="二、修改-root-密码">二、修改 root 密码</h2>
+<p>在右上角点头像，进入 <strong>Edit profile</strong>（编辑资料），左侧选 <strong>Access &gt; Password and authentication</strong>，点 <strong>Change password</strong>：</p>
+<ol>
+<li class="lvl-3">
+<p>输入 <strong>Current password</strong>（当前密码）。</p>
+</li>
+<li class="lvl-3">
+<p>输入 <strong>New password</strong> 和 <strong>Password confirmation</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>点 <strong>Save password</strong>。</p>
+</li>
+</ol>
+<p>新密码要满足实例的密码要求。默认至少 8 位、最多 128 位，不能是常见泄露密码，也不能包含用户名、姓名或邮箱的一部分。</p>
+<div class="note warning"><p>改完密码后，记得把新密码存进密码管理器。root 是实例的最高权限账号，丢失后要走服务器上的 Rake 任务重置。</p>
+</div>
+<h2 id="三、补全-root-邮箱">三、补全 root 邮箱</h2>
+<p>初始的 root 邮箱是安装时生成的，不改成真实邮箱会影响通知、密码找回等操作。</p>
+<ol>
+<li class="lvl-3">
+<p>右上角头像 → <strong>Edit profile</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>左侧选 <strong>Emails</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>点 <strong>Add new email</strong>，填入常用邮箱，点 <strong>Add email address</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>打开邮箱里的验证邮件完成验证。新邮箱先作为备用邮箱，需要时再设为常用邮箱。</p>
+</li>
+</ol>
+<h2 id="四、设置界面语言">四、设置界面语言</h2>
+<p>GitLab 默认跟随浏览器或实例语言。想固定成中文，改个人偏好：</p>
+<ol>
+<li class="lvl-3">
+<p>右上角头像 → <strong>Preferences</strong>（偏好设置）。</p>
+</li>
+<li class="lvl-3">
+<p>打开 <strong>Localization</strong>（本地化）标签。</p>
+</li>
+<li class="lvl-3">
+<p>在 <strong>Language and region</strong> 下的 <strong>Language</strong> 里选择语言。</p>
+</li>
+<li class="lvl-3">
+<p>点 <strong>Save changes</strong>，然后刷新页面。</p>
+</li>
+</ol>
+<p>这是用户级设置，每个账号各自生效。管理员账号改完只影响自己，不会改变其他用户的界面语言。</p>
+<h2 id="五、创建-Personal-Access-Token">五、创建 Personal Access Token</h2>
+<p>Personal Access Token（PAT）是给脚本、迁移工具和 API 调用用的访问凭证。它相当于一个可撤销的密码，不需要把账号密码写进脚本。</p>
+<p>新版 GitLab 在创建页面提供两种 Token：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">类型</th>
+<th style="text-align:left">权限范围</th>
+<th style="text-align:left">适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Fine-grained token</strong></td>
+<td style="text-align:left">指定资源 + 细粒度权限，可限定到具体 Group / Project</td>
+<td style="text-align:left">推荐。迁移、脚本、只读查询等能明确权限的场景</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Legacy token</strong></td>
+<td style="text-align:left">传统 scope，覆盖账号可访问的所有 Group / Project</td>
+<td style="text-align:left">兼容旧工具，或需要调用尚未支持细粒度权限的 API</td>
+</tr>
+</tbody>
+</table>
+<p>入口相同：右上角头像 → <strong>Edit profile</strong> → <strong>Access &gt; Personal access tokens</strong>，然后点 <strong>Generate token</strong>，在下拉里选择类型。</p>
+<h3 id="5-1-创建-Fine-grained-token（推荐）">5.1 创建 Fine-grained token（推荐）</h3>
+<ol>
+<li class="lvl-3">
+<p><strong>Generate token</strong> → <strong>Fine-grained token</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>填 <strong>Name</strong> 和 <strong>Description</strong>，例如 <code>migrate</code> / <code>只读迁移</code>。</p>
+</li>
+<li class="lvl-3">
+<p>设置 <strong>Expiration date</strong>。不填时默认 30 天，管理员可以调整默认上限为 365 天。</p>
+</li>
+<li class="lvl-3">
+<p>需要访问具体项目时，在 <strong>Group and project access</strong> 里选择授权的 Group 或 Project。</p>
+</li>
+<li class="lvl-3">
+<p>在 <strong>Add resource permissions</strong> 里，用 <strong>Group and project</strong>、<strong>User</strong>、<strong>Global</strong> 标签筛选资源，左侧选资源，右侧勾选权限。</p>
+</li>
+<li class="lvl-3">
+<p>点 <strong>Generate token</strong>。</p>
+</li>
+</ol>
+<p>这三个标签是权限的<strong>边界</strong>，决定 Token 能作用在什么范围：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">标签</th>
+<th style="text-align:left">含义</th>
+<th style="text-align:left">典型资源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Group and project</strong></td>
+<td style="text-align:left">群组或项目内的资源；还要在 <strong>Group and project access</strong> 里指定具体 Group / Project</td>
+<td style="text-align:left">Code、Merge Request、Work Item、Pipeline、Job、Variable、Runner</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>User</strong></td>
+<td style="text-align:left">当前 Token 所属用户自己的资源，不绑定某个项目</td>
+<td style="text-align:left">个人偏好、个人 Runner、个人 Snippet、用户状态、<code>/user/...</code> 接口</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Global</strong></td>
+<td style="text-align:left">实例级资源，通常是 <code>/admin/...</code> 管理员接口</td>
+<td style="text-align:left">实例 CI 变量、实例 Runner、实例审计事件、Geo、实例设置</td>
+</tr>
+</tbody>
+</table>
+<p>大多数迁移、CI、仓库操作只需要 <strong>Group and project</strong>。<strong>Global</strong> 基本是管理员维护实例时才用，普通账号即使勾选也无法调用。</p>
+<p>Git 操作对应的权限：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">操作</th>
+<th style="text-align:left">Resource</th>
+<th style="text-align:left">Permission</th>
+<th style="text-align:left">Access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>git clone</code> / <code>pull</code></td>
+<td style="text-align:left"><code>Code</code></td>
+<td style="text-align:left"><code>Download</code></td>
+<td style="text-align:left">Project</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>git push</code></td>
+<td style="text-align:left"><code>Code</code></td>
+<td style="text-align:left"><code>Push</code></td>
+<td style="text-align:left">Project</td>
+</tr>
+</tbody>
+</table>
+<p>API 操作按接口选择对应的 Resource 和 Permission。如果某个接口没有列出细粒度权限，只能用 Legacy token。</p>
+<blockquote>
+<p><strong>Use token to act on behalf of other users (sudo)</strong>：只有管理员能勾选。勾选后可以通过 API 的 <code>sudo</code> 参数以其他用户身份发起请求，权限同时受 Token 和被模拟用户限制。普通迁移、脚本和 CI 不需要，保持不勾选；确实需要管理员代其他用户操作时才启用，并尽量收窄资源和权限。</p>
+</blockquote>
+<h3 id="5-2-创建-Legacy-token">5.2 创建 Legacy token</h3>
+<ol>
+<li class="lvl-3">
+<p><strong>Generate token</strong> → <strong>Legacy token</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>填 <strong>Token name</strong>、<strong>Token description</strong> 和 <strong>Expiration date</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>勾选 <strong>Scopes</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>点 <strong>Generate token</strong>。</p>
+</li>
+</ol>
+<p>常用 scope：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">用途</th>
+<th style="text-align:left">建议 scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">读取项目、用户、成员</td>
+<td style="text-align:left"><code>read_api</code> 或 <code>api</code></td>
+</tr>
+<tr>
+<td style="text-align:left">创建 Group / Project / 用户</td>
+<td style="text-align:left"><code>api</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>git clone</code></td>
+<td style="text-align:left"><code>read_repository</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>git push</code></td>
+<td style="text-align:left"><code>write_repository</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>api</code> 权限最大，能覆盖大部分读写操作，也包含 Git 的读写。迁移或一次性脚本图省事可以用它，但长期运行的脚本应尽量收窄。</p>
+<p>如果实例或群组强制使用 Fine-grained token，Legacy token 可能无法创建，或无法访问对应资源。</p>
+<p>生成后，Token 只显示一次，立即复制保存到密码管理器。页面刷新后就看不到了，只能重新创建。</p>
+<h3 id="5-3-使用-Token">5.3 使用 Token</h3>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 先把 Token 放进环境变量</span></span><br><span class="line"><span class="built_in">export</span> GITLAB_TOKEN=<span class="string">&#x27;你的 Token&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># API 请求</span></span><br><span class="line">curl --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$GITLAB_TOKEN</span>&quot;</span> https://gitlab.example.com/api/v4/projects</span><br><span class="line"></span><br><span class="line"><span class="comment"># HTTPS 方式的 git clone / push</span></span><br><span class="line"><span class="comment"># 用户名可以随便填，密码栏填 Token（两种 Token 都一样）</span></span><br><span class="line">git <span class="built_in">clone</span> <span class="string">&quot;https://oauth2:<span class="variable">$GITLAB_TOKEN</span>@gitlab.example.com/group/project.git&quot;</span></span><br></pre></td></tr></table></figure>
+<div class="note warning"><p>PAT 等同于密码，不要提交到仓库、写进公开文档或发到聊天工具里。离职、脚本下线或怀疑泄露时，回到 <strong>Personal access tokens</strong> 页面撤销（Revoke）。</p>
+</div>
+<p>如果只是单个项目或群组使用，也可以创建 <strong>Project Access Token</strong> 或 <strong>Group Access Token</strong>，把权限限制在对应范围内。入口在项目的 <strong>Settings &gt; Access Tokens</strong>。</p>
+<h2 id="六、提示一：Check-the-restrictions-for-new-users">六、提示一：Check the restrictions for new users</h2>
+<p>管理员后台会出现类似提示：</p>
+<blockquote>
+<p>Check the restrictions for new users<br>
+Your GitLab instance allows anyone to register for an account, which is a security risk on public-facing GitLab instances. You should deactivate new sign ups if public users aren’t expected to register for an account.</p>
+</blockquote>
+<p>意思是：实例允许任何人自助注册。对公网可访问的 GitLab 来说，这会带来垃圾账号和滥用风险。</p>
+<h3 id="处理办法">处理办法</h3>
+<p>如果不需要对外开放注册：</p>
+<ol>
+<li class="lvl-3">
+<p>右上角进入 <strong>Admin</strong>（管理中心）。</p>
+</li>
+<li class="lvl-3">
+<p>左侧 <strong>Settings &gt; General</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>展开 <strong>New user account restrictions</strong>（新用户账号限制）。</p>
+</li>
+<li class="lvl-3">
+<p>取消勾选 <strong>Allow new user accounts</strong>（允许新用户注册）。</p>
+</li>
+<li class="lvl-3">
+<p>点 <strong>Save changes</strong>。</p>
+</li>
+</ol>
+<p>保存后刷新管理员后台，这条提示就会消失；打开登录页也会发现没有注册入口了。</p>
+<p>如果确实需要保留注册，建议至少加上这些限制：</p>
+<ul class="lvl-0">
+<li class="lvl-2">
+<p>勾选 <strong>Require admin approval for new user accounts</strong>，新账号必须管理员批准。</p>
+</li>
+<li class="lvl-2">
+<p>把 <strong>Email confirmation settings</strong> 设为 <strong>Hard</strong>，必须验证邮箱才能登录。</p>
+</li>
+<li class="lvl-2">
+<p>在 <strong>Allowed domains for sign-ups</strong> 里只放公司域名，或配置拒绝名单。</p>
+</li>
+</ul>
+<div class="note info"><p>LDAP、SAML 等外部认证创建的用户不受「允许注册」开关影响。需要一并管控时，配置 <code>block_auto_created_users</code>，或使用用户上限（User cap）。</p>
+</div>
+<h2 id="七、提示二：Web-IDE-single-origin-fallback-is-enabled">七、提示二：Web IDE single origin fallback is enabled</h2>
+<p>另一条提示是：</p>
+<blockquote>
+<p>Web IDE single origin fallback is enabled<br>
+Your GitLab instance serves VS Code static assets if the Web IDE extension host domain is unreachable. To prevent high-severity security risks, disable the single origin fallback and ensure that the extension host domain is accessible.</p>
+</blockquote>
+<p>Web IDE 默认使用独立的扩展主机域名（默认 <code>*.cdn.web-ide.gitlab-static.net</code>）加载 VS Code 静态资源，把第三方扩展隔离开。当这个域名因为网络、CORS 或代理不可达时，Web IDE 会回退到「单源模式」，改从 GitLab 自己的域名加载资源，攻击面会变大，所以 GitLab 建议关掉回退。</p>
+<h3 id="处理办法-2">处理办法</h3>
+<ol>
+<li class="lvl-3">
+<p>右上角进入 <strong>Admin</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>左侧 <strong>Settings &gt; General</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>展开 <strong>Web IDE</strong>。</p>
+</li>
+<li class="lvl-3">
+<p>取消勾选 <strong>Enable single origin fallback</strong>（启用单源回退）。</p>
+</li>
+<li class="lvl-3">
+<p>点 <strong>Save changes</strong>。</p>
+</li>
+</ol>
+<p>关闭之后，还要确保浏览器能正常访问扩展主机域名，不要被 CORS、代理或浏览器安全策略拦住。</p>
+<div class="note warning"><p>如果实例部署在内网或离线环境，浏览器访问不到默认的 <code>*.cdn.web-ide.gitlab-static.net</code>，关掉回退后 Web IDE 的扩展能力可能受影响。这种情况需要配置自定义扩展主机域名，让 GitLab 自己提供 VS Code 静态资源：加一段 NGINX <code>server</code> 配置、准备通配符证书，然后在 <strong>Web IDE &gt; Extension host domain</strong> 里填入域名并 <code>gitlab-ctl reconfigure</code>。</p>
+</div>
+<h2 id="八、其他值得顺手完成的配置">八、其他值得顺手完成的配置</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">项目</th>
+<th style="text-align:left">建议</th>
+<th style="text-align:left">入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">双因素认证</td>
+<td style="text-align:left">给 root 和管理员账号开启 2FA</td>
+<td style="text-align:left">头像 → Edit profile → Access → Password and authentication</td>
+</tr>
+<tr>
+<td style="text-align:left">默认项目可见性</td>
+<td style="text-align:left">按团队习惯改为 Internal 或 Private，避免默认 Public</td>
+<td style="text-align:left">Admin → Settings → General → Visibility and access controls</td>
+</tr>
+<tr>
+<td style="text-align:left">邮件（SMTP）</td>
+<td style="text-align:left">不配置的话，密码重置、通知邮件都发不出去</td>
+<td style="text-align:left"><code>/etc/gitlab/gitlab.rb</code></td>
+</tr>
+<tr>
+<td style="text-align:left">日常管理员</td>
+<td style="text-align:left">新建普通管理员账号，日常不用 root</td>
+<td style="text-align:left">Admin → Overview → Users</td>
+</tr>
+<tr>
+<td style="text-align:left">注册审批</td>
+<td style="text-align:left">需要开放注册时，至少要求管理员审批</td>
+<td style="text-align:left">Admin → Settings → General → New user account restrictions</td>
+</tr>
+</tbody>
+</table>
+<p>SMTP 的最小配置示例（改完执行 <code>sudo gitlab-ctl reconfigure</code>）：</p>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">gitlab_rails[<span class="string">&#x27;smtp_enable&#x27;</span>] = <span class="literal">true</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;smtp_address&#x27;</span>] = <span class="string">&quot;smtp.example.com&quot;</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;smtp_port&#x27;</span>] = <span class="number">587</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;smtp_user_name&#x27;</span>] = <span class="string">&quot;gitlab@example.com&quot;</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;smtp_password&#x27;</span>] = <span class="string">&quot;your-password&quot;</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;smtp_domain&#x27;</span>] = <span class="string">&quot;example.com&quot;</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;smtp_authentication&#x27;</span>] = <span class="string">&quot;login&quot;</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;smtp_enable_starttls_auto&#x27;</span>] = <span class="literal">true</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;gitlab_email_from&#x27;</span>] = <span class="string">&quot;gitlab@example.com&quot;</span></span><br></pre></td></tr></table></figure>
+<p>配置后可以用下面的命令发一封测试邮件：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> gitlab-rails console</span><br></pre></td></tr></table></figure>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">Notify</span>.test_email(<span class="string">&#x27;you@example.com&#x27;</span>, <span class="string">&#x27;Test email&#x27;</span>, <span class="string">&#x27;GitLab SMTP test&#x27;</span>).deliver_now</span><br></pre></td></tr></table></figure>
+<h2 id="九、首次登录检查清单">九、首次登录检查清单</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">检查项</th>
+<th style="text-align:left">完成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">用 root 和初始密码登录成功</td>
+<td style="text-align:left">☐</td>
+</tr>
+<tr>
+<td style="text-align:left">修改 root 密码并保存到密码管理器</td>
+<td style="text-align:left">☐</td>
+</tr>
+<tr>
+<td style="text-align:left">添加并验证真实邮箱</td>
+<td style="text-align:left">☐</td>
+</tr>
+<tr>
+<td style="text-align:left">设置界面语言</td>
+<td style="text-align:left">☐</td>
+</tr>
+<tr>
+<td style="text-align:left">按需创建 Personal Access Token 并保存</td>
+<td style="text-align:left">☐</td>
+</tr>
+<tr>
+<td style="text-align:left">关闭公开注册，或改为管理员审批</td>
+<td style="text-align:left">☐</td>
+</tr>
+<tr>
+<td style="text-align:left">关闭 Web IDE 单源回退并确认扩展域名可达</td>
+<td style="text-align:left">☐</td>
+</tr>
+<tr>
+<td style="text-align:left">开启 2FA</td>
+<td style="text-align:left">☐</td>
+</tr>
+<tr>
+<td style="text-align:left">配置 SMTP 并发送测试邮件</td>
+<td style="text-align:left">☐</td>
+</tr>
+<tr>
+<td style="text-align:left">新建日常管理员账号</td>
+<td style="text-align:left">☐</td>
+</tr>
+</tbody>
+</table>
+<h2 id="参考">参考</h2>
+<ul class="lvl-0">
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/install/package/ubuntu/">GitLab 安装：Ubuntu 包安装与初始登录</a></p>
+</li>
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/user/profile/user_passwords/#change-your-password">修改密码</a></p>
+</li>
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/user/profile/preferences/#localization">个人偏好与语言设置</a></p>
+</li>
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/auth/tokens/fine_grained_access_tokens/">Fine-grained personal access tokens</a></p>
+</li>
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/user/profile/personal_access_tokens/">Legacy personal access tokens</a></p>
+</li>
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/auth/tokens/fine_grained_access_tokens_rest/">Fine-grained 权限：REST API</a></p>
+</li>
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/auth/tokens/fine_grained_access_tokens_graphql/">Fine-grained 权限：GraphQL API</a></p>
+</li>
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/auth/tokens/fine_grained_access_tokens_other/">Fine-grained 权限：Git 与其他操作</a></p>
+</li>
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/auth/tokens/permissions_assistant/">Permissions Assistant</a></p>
+</li>
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/administration/settings/sign_up_restrictions/">新用户账号限制</a></p>
+</li>
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/administration/settings/web_ide/">Web IDE extension host domain 与单源回退</a></p>
+</li>
+<li class="lvl-2">
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/security/reset_user_password/">重置用户密码</a></p>
+</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+<div style="text-align:center;color: #ccc;font-size:14px;">---------------- The End ----------------</div>
+
+<div>
+    <!-- 分享 css & js 此处会被Meting.js干扰，暂时关闭-->
+    <link rel="stylesheet" href="/social-share/share.min.css">
+    <script src="/social-share/share.min.js"></script>
+    <div class="social-share" style="float:right">分享到：</div>
+</div>
+
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/uploads/wechatpay.jpg" alt="飘逸峰 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/uploads/alipay.jpg" alt="飘逸峰 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>飘逸峰
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://blog.hanqunfeng.com/2026/12/10/gitlab-admin-first-login/" title="GitLab 管理员首次登录：改密码、语言设置与两条安全提示处理">https://blog.hanqunfeng.com/2026/12/10/gitlab-admin-first-login/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="followme">
+  <span>欢迎关注我的其它发布渠道</span>
+
+  <div class="social-list">
+
+      <div class="social-item">
+          <a target="_blank" class="social-link" href="http://www.jianshu.com/users/763c53661578/latest_articles">
+            <span class="icon">
+              <i class="fa-solid fa-book-open"></i>
+            </span>
+
+            <span class="label">简书</span>
+          </a>
+      </div>
+
+      <div class="social-item">
+          <a target="_blank" class="social-link" href="http://blog.csdn.net/hanqunfeng">
+            <span class="icon">
+              <i class="fa-solid fa-c"></i>
+            </span>
+
+            <span class="label">CSDN</span>
+          </a>
+      </div>
+
+      <div class="social-item">
+          <a target="_blank" class="social-link" href="/atom.xml">
+            <span class="icon">
+              <i class="fa-solid fa-rss"></i>
+            </span>
+
+            <span class="label">RSS</span>
+          </a>
+      </div>
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/git/" rel="tag"><i class="fa fa-tag"></i> git</a>
+              <a href="/tags/gitlab/" rel="tag"><i class="fa fa-tag"></i> gitlab</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/10/aws-service-quota-eip/" rel="prev" title="AWS 服务配额怎么提额">
+                  <i class="fa fa-angle-left"></i> AWS 服务配额怎么提额
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/10/gitlab-low-memory-config/" rel="next" title="GitLab 4 GB 内存环境配置：Puma、Sidekiq 与 Swap 调优">
+                  GitLab 4 GB 内存环境配置：Puma、Sidekiq 与 Swap 调优 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="beian"><a href="https://beian.miit.gov.cn/" rel="noopener" target="_blank">京ICP备2021006748号-1 </a>
+  </div>
+  <div class="copyright">
+    &copy; 2016 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa-solid fa-user"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">飘逸峰</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+      <span>站点总字数：</span>
+    <span title="站点总字数">1.1m</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+      <span>站点阅读时长 &asymp;</span>
+    <span title="站点阅读时长">65:54</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa-solid fa-circle-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa-solid fa-chart-area"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+<span id="show_hidden">🇨🇳</span>
+
+<style>
+
+  .toBottomClass {
+    color:#333333;
+    font-size:38px;
+    background: #ffffff;
+    width: 3rem;
+    height: 3rem;
+    position: fixed;
+    border-radius: 50%;
+    border: none;
+    right: 32px;
+    bottom: 116px;
+    left: unset;
+    cursor: pointer;
+    transition: all 0.5s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+ .hover {
+            color: #FF9966;
+            cursor:pointer;
+        }
+</style>
+
+
+<script type="text/javascript">
+          jQuery(function ($) {
+
+            // 控制黑暗和白天按钮旋转180度
+            var current = 0;
+						$('#taiji').click(function(){
+                current = (current+180)%360;
+                this.style.transform = 'rotate('+current+'deg)';
+            });
+
+            $('.darkmode-toggle').before('<div class="toBottom toBottomClass" title="直达底部"><i class="fa fa-arrow-circle-down" aria-hidden="true"/><div>');
+          });
+</script>
+
+<script type="text/javascript">
+
+    let a = true;
+
+    let gao=0;
+
+    let no_clear = true;
+    var timer;
+
+    jQuery(function ($) {
+
+        $(".toBottom").bind("mouseover", function () {
+            $(this).addClass("hover");
+        });
+
+
+        $(".toBottom").bind("mouseout", function () {
+            $(this).removeClass("hover");
+        });
+
+        $(".toBottom").on("click",function () {
+            //只有在非最底部时才能触发事件，避免最底部连续点击造成无法向上滚动
+            if(a){
+                if(gao == 0){
+                    //设置定时器
+                    timer=setInterval("scrollwindow()",10);
+                }else{
+                    no_clear = false;
+                    $("html,body").animate({ scrollTop: gao }, 1000);//gao为滚动条的位置，1000为滚动的时延
+                }
+
+            }
+
+        });
+    });
+
+    //滚动函数
+
+    function scrollwindow(){
+        gao=gao+100;
+        window.scroll(0,gao);
+    }
+
+    //清除定时器
+    function clear(){
+        if(no_clear){
+            clearInterval(timer);
+        }
+    }
+
+    //滚动到底部触发函数
+    window.onscroll = function(){
+        //变量scrollTop是滚动条滚动时，距离顶部的距离
+        var scrollTop = document.documentElement.scrollTop||document.body.scrollTop;
+        //变量windowHeight是可视区的高度
+        var windowHeight = document.documentElement.clientHeight || document.body.clientHeight;
+        //变量scrollHeight是滚动条的总高度
+        var scrollHeight = document.documentElement.scrollHeight||document.body.scrollHeight;
+               //滚动条到底部的条件
+            if(scrollTop+windowHeight==scrollHeight){
+                
+                
+                clear();
+                a = false;
+             }else{
+                a = true;
+             }
+        }
+
+
+</script>
+
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+  <a href="https://github.com/hanqunfeng" class="github-corner" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script src="https://cdn.jsdelivr.net/npm/darkmode-js@1.5.7/lib/darkmode-js.min.js"></script>
+
+<script>
+var options = {
+  bottom: '64px',
+  right: '32px',
+  left: 'unset',
+  time: '0.5s',
+  mixColor: 'transparent',
+  backgroundColor: 'transparent',
+  buttonColorDark: '#100f2c',
+  buttonColorLight: '#fff',
+  saveInCookies: true,
+  label: '<img id="taiji" src="/images_glob/yin-yang_262f.png" title="外观切换"/>',
+  autoMatchOsTheme: true
+}
+const darkmode = new Darkmode(options);
+window.darkmode = darkmode;
+darkmode.showWidget();
+</script>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"hanqunfeng/blog_comments","issue_term":"title","theme":"github-light"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+
+<style>
+#divcss5{
+    margin:0 auto;
+    border:0px solid #000;
+    width: 100%;
+    text-align:center;
+    }
+</style>
+
+<div id="divcss5">
+
+
+
+</div>
+</body>
+</html>
