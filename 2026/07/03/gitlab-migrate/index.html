@@ -22,15 +22,15 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"blog.hanqunfeng.com","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"base16/atelier-seaside-light","dark":"tomorrow-night-bright"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":true,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="摘要  当 GitLab 实例版本过旧（如 7.x &#x2F; 8.x &#x2F; 9.x），官方要求按版本逐级升级，路径长、风险高。本文介绍我开源的 Shell 工具 gitlab-migrate——通过「新装 GitLab + 数据迁移」的方式，自动化完成仓库 mirror 迁移、Group&#x2F;个人项目区分处理、用户权限同步，支持断点续传与并行推送。">
+    <meta name="description" content="摘要  当 GitLab 实例版本过旧（如 7.x &#x2F; 8.x &#x2F; 9.x），官方要求按版本逐级升级，路径长、风险高。本文介绍我开源的 Shell 工具 gitlab-migrate——通过「新装 GitLab + 数据迁移」的方式，自动化完成仓库 mirror 迁移、Group&#x2F;个人项目区分处理、用户权限同步，并保留项目可见性，支持断点续传与并行推送；对离职（blocked）账号名下的个人项目也">
 <meta property="og:type" content="article">
 <meta property="og:title" content="【开源工具】GitLab 跨大版本迁移实战：告别逐级升级，一键迁移仓库与用户权限">
 <meta property="og:url" content="https://blog.hanqunfeng.com/2026/07/03/gitlab-migrate/index.html">
 <meta property="og:site_name" content="飘逸峰的博客">
-<meta property="og:description" content="摘要  当 GitLab 实例版本过旧（如 7.x &#x2F; 8.x &#x2F; 9.x），官方要求按版本逐级升级，路径长、风险高。本文介绍我开源的 Shell 工具 gitlab-migrate——通过「新装 GitLab + 数据迁移」的方式，自动化完成仓库 mirror 迁移、Group&#x2F;个人项目区分处理、用户权限同步，支持断点续传与并行推送。">
+<meta property="og:description" content="摘要  当 GitLab 实例版本过旧（如 7.x &#x2F; 8.x &#x2F; 9.x），官方要求按版本逐级升级，路径长、风险高。本文介绍我开源的 Shell 工具 gitlab-migrate——通过「新装 GitLab + 数据迁移」的方式，自动化完成仓库 mirror 迁移、Group&#x2F;个人项目区分处理、用户权限同步，并保留项目可见性，支持断点续传与并行推送；对离职（blocked）账号名下的个人项目也">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-07-03T13:30:05.000Z">
-<meta property="article:modified_time" content="2026-12-10T08:17:35.163Z">
+<meta property="article:modified_time" content="2026-12-11T13:52:04.362Z">
 <meta property="article:author" content="飘逸峰">
 <meta property="article:tag" content="git">
 <meta property="article:tag" content="gitlab">
@@ -973,7 +973,7 @@ i.ban {
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%91%98%E8%A6%81"><span class="nav-number">1.</span> <span class="nav-text">摘要</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E8%83%8C%E6%99%AF%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E8%BF%99%E4%B8%AA%E5%B7%A5%E5%85%B7%EF%BC%9F"><span class="nav-number">2.</span> <span class="nav-text">一、背景：为什么需要这个工具？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%96%B9%E6%A1%88%E5%AF%B9%E6%AF%94%EF%BC%9A%E5%8E%9F%E5%9C%B0%E5%8D%87%E7%BA%A7-vs-%E6%96%B0%E8%A3%85%E8%BF%81%E7%A7%BB"><span class="nav-number">3.</span> <span class="nav-text">二、方案对比：原地升级 vs 新装迁移</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%B7%A5%E5%85%B7%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-number">4.</span> <span class="nav-text">三、工具能做什么？</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E4%BB%93%E5%BA%93%E8%BF%81%E7%A7%BB%EF%BC%886-%E6%AD%A5%EF%BC%89"><span class="nav-number">4.1.</span> <span class="nav-text">3.1 仓库迁移（6 步）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E7%94%A8%E6%88%B7%E8%BF%81%E7%A7%BB%EF%BC%883-%E6%AD%A5%EF%BC%8C%E7%8B%AC%E7%AB%8B%E5%85%A5%E5%8F%A3%EF%BC%89"><span class="nav-number">4.2.</span> <span class="nav-text">3.2 用户迁移（3 步，独立入口）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E8%BF%81%E7%A7%BB%E8%8C%83%E5%9B%B4"><span class="nav-number">4.3.</span> <span class="nav-text">3.3 迁移范围</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E6%8A%80%E6%9C%AF%E4%BA%AE%E7%82%B9"><span class="nav-number">5.</span> <span class="nav-text">四、技术亮点</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-%E6%97%A7%E7%89%88-API-v3-%E9%80%82%E9%85%8D"><span class="nav-number">5.1.</span> <span class="nav-text">4.1 旧版 API v3 适配</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-Group-%E4%B8%8E%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE%E8%87%AA%E5%8A%A8%E5%8C%BA%E5%88%86"><span class="nav-number">5.2.</span> <span class="nav-text">4.2 Group 与个人项目自动区分</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-%E6%96%AD%E7%82%B9%E7%BB%AD%E4%BC%A0"><span class="nav-number">5.3.</span> <span class="nav-text">4.3 断点续传</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-%E5%B9%B6%E8%A1%8C%E6%8E%A8%E9%80%81"><span class="nav-number">5.4.</span> <span class="nav-text">4.4 并行推送</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B"><span class="nav-number">6.</span> <span class="nav-text">五、快速上手</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-%E7%8E%AF%E5%A2%83%E8%A6%81%E6%B1%82"><span class="nav-number">6.1.</span> <span class="nav-text">5.1 环境要求</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE"><span class="nav-number">6.2.</span> <span class="nav-text">5.2 安装与配置</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-3-%E4%BB%85%E8%BF%81%E7%A7%BB-Group-%E9%A1%B9%E7%9B%AE"><span class="nav-number">6.3.</span> <span class="nav-text">5.3 仅迁移 Group 项目</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-4-%E5%90%AB%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE%E7%9A%84%E5%AE%8C%E6%95%B4%E6%B5%81%E7%A8%8B"><span class="nav-number">6.4.</span> <span class="nav-text">5.4 含个人项目的完整流程</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E9%85%8D%E5%A5%97%E6%96%87%E6%A1%A3"><span class="nav-number">7.</span> <span class="nav-text">六、配套文档</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E6%80%BB%E7%BB%93"><span class="nav-number">8.</span> <span class="nav-text">七、总结</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%91%98%E8%A6%81"><span class="nav-number">1.</span> <span class="nav-text">摘要</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E8%83%8C%E6%99%AF%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E8%BF%99%E4%B8%AA%E5%B7%A5%E5%85%B7%EF%BC%9F"><span class="nav-number">2.</span> <span class="nav-text">一、背景：为什么需要这个工具？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%96%B9%E6%A1%88%E5%AF%B9%E6%AF%94%EF%BC%9A%E5%8E%9F%E5%9C%B0%E5%8D%87%E7%BA%A7-vs-%E6%96%B0%E8%A3%85%E8%BF%81%E7%A7%BB"><span class="nav-number">3.</span> <span class="nav-text">二、方案对比：原地升级 vs 新装迁移</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%85%88%E9%80%89%E8%B7%AF%E7%BA%BF"><span class="nav-number">4.</span> <span class="nav-text">三、先选路线</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%AE%89%E8%A3%85"><span class="nav-number">5.</span> <span class="nav-text">四、安装</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E9%85%8D%E7%BD%AE"><span class="nav-number">6.</span> <span class="nav-text">五、配置</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%A4%E6%9D%A1%E8%B7%AF%E7%BA%BF%E9%83%BD%E8%A6%81%E5%A1%AB"><span class="nav-number">6.1.</span> <span class="nav-text">两条路线都要填</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%94%A8%E6%88%B7%E6%AD%A5%E9%AA%A4-4-%E6%89%8D%E7%94%A8%E5%88%B0%E7%9A%84%E5%8F%82%E6%95%B0"><span class="nav-number">6.2.</span> <span class="nav-text">用户步骤 4 才用到的参数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BB%A3%E7%A0%81%E4%BC%A0%E8%BE%93%EF%BC%9AHTTPS"><span class="nav-number">6.3.</span> <span class="nav-text">代码传输：HTTPS</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BB%A3%E7%A0%81%E4%BC%A0%E8%BE%93%EF%BC%9ASSH"><span class="nav-number">6.4.</span> <span class="nav-text">代码传输：SSH</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E8%B7%AF%E7%BA%BF%E4%B8%80%EF%BC%9A%E5%8F%AA%E6%9C%89-Group-%E9%A1%B9%E7%9B%AE"><span class="nav-number">7.</span> <span class="nav-text">六、路线一：只有 Group 项目</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E8%B7%AF%E7%BA%BF%E4%BA%8C%EF%BC%9A%E8%BF%98%E6%9C%89%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE"><span class="nav-number">8.</span> <span class="nav-text">七、路线二：还有个人项目</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E7%94%A8%E6%88%B7%E6%AD%A5%E9%AA%A4-4%EF%BC%9A%E6%8C%89-INCLUDE-BLOCKED-USERS-%E9%87%8D%E6%96%B0%E9%94%81%E5%AE%9A"><span class="nav-number">9.</span> <span class="nav-text">八、用户步骤 4：按 INCLUDE_BLOCKED_USERS 重新锁定</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E4%BB%93%E5%BA%93%E6%AD%A5%E9%AA%A4-7%EF%BC%9A%E7%BB%99%E4%BB%A5%E5%89%8D%E7%9A%84%E8%BF%81%E7%A7%BB%E8%A1%A5%E5%8F%AF%E8%A7%81%E6%80%A7"><span class="nav-number">10.</span> <span class="nav-text">九、仓库步骤 7：给以前的迁移补可见性</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E3%80%81%E5%90%84%E6%AD%A5%E9%AA%A4%E5%81%9A%E4%BB%80%E4%B9%88"><span class="nav-number">11.</span> <span class="nav-text">十、各步骤做什么</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E6%AD%A5%E9%AA%A4-4-%E5%92%8C-5"><span class="nav-number">12.</span> <span class="nav-text">十一、步骤 4 和 5</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E6%96%AD%E7%82%B9%E7%BB%AD%E4%BC%A0"><span class="nav-number">13.</span> <span class="nav-text">十二、断点续传</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E7%9B%AE%E5%BD%95%E4%B8%8E%E6%97%A5%E5%BF%97"><span class="nav-number">14.</span> <span class="nav-text">十三、目录与日志</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="nav-number">15.</span> <span class="nav-text">十四、常见问题</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE%E5%9C%A8%E6%AD%A5%E9%AA%A4-3-%E8%A2%AB%E8%B7%B3%E8%BF%87"><span class="nav-number">15.1.</span> <span class="nav-text">个人项目在步骤 3 被跳过</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%88%9B%E5%BB%BA%E7%94%A8%E6%88%B7%E6%8A%A5-username-%E5%B7%B2%E8%A2%AB%E5%8D%A0%E7%94%A8%EF%BC%8C%E7%94%A8%E6%88%B7%E5%88%97%E8%A1%A8%E9%87%8C%E5%8D%B4%E6%B2%A1%E6%9C%89"><span class="nav-number">15.2.</span> <span class="nav-text">创建用户报 username 已被占用，用户列表里却没有</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#API-%E8%BF%94%E5%9B%9E-You-are-being-redirected"><span class="nav-number">15.3.</span> <span class="nav-text">API 返回 You are being redirected</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%97%A7%E7%89%88-v3-%E6%8B%89%E5%88%B0%E7%9A%84%E6%88%90%E5%91%98%E6%98%AF%E7%A9%BA%E7%9A%84"><span class="nav-number">15.4.</span> <span class="nav-text">旧版 v3 拉到的成员是空的</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#clone-push-%E4%BB%8D%E5%9C%A8%E9%97%AE%E5%AF%86%E7%A0%81"><span class="nav-number">15.5.</span> <span class="nav-text">clone &#x2F; push 仍在问密码</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8F%90%E7%A4%BA%E6%B2%A1%E6%9C%89-scripts-config-sh"><span class="nav-number">15.6.</span> <span class="nav-text">提示没有 scripts&#x2F;config.sh</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E9%85%8D%E5%A5%97%E6%96%87%E6%A1%A3"><span class="nav-number">16.</span> <span class="nav-text">十五、配套文档</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E6%80%BB%E7%BB%93"><span class="nav-number">17.</span> <span class="nav-text">十六、总结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -1150,7 +1150,7 @@ i.ban {
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-10 16:17:35" itemprop="dateModified" datetime="2026-12-10T16:17:35+08:00">2026-12-10</time>
+      <time title="修改时间：2026-12-11 21:52:04" itemprop="dateModified" datetime="2026-12-11T21:52:04+08:00">2026-12-11</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1266,14 +1266,14 @@ if (!window.__postViewReady) {
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.6k</span>
+      <span>5k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>6 分钟</span>
+      <span>18 分钟</span>
     </span>
 
         </div>
@@ -1325,7 +1325,7 @@ if (!window.__postViewReady) {
 </nav>
 <h2 id="摘要">摘要</h2>
 <ul class="lvl-0">
-<li class="lvl-2">当 GitLab 实例版本过旧（如 7.x / 8.x / 9.x），官方要求按版本逐级升级，路径长、风险高。本文介绍我开源的 Shell 工具 <code>gitlab-migrate</code>——通过「新装 GitLab + 数据迁移」的方式，自动化完成仓库 mirror 迁移、Group/个人项目区分处理、用户权限同步，支持断点续传与并行推送。</li>
+<li class="lvl-2">当 GitLab 实例版本过旧（如 7.x / 8.x / 9.x），官方要求按版本逐级升级，路径长、风险高。本文介绍我开源的 Shell 工具 <code>gitlab-migrate</code>——通过「新装 GitLab + 数据迁移」的方式，自动化完成仓库 mirror 迁移、Group/个人项目区分处理、用户权限同步，并保留项目可见性，支持断点续传与并行推送；对离职（blocked）账号名下的个人项目也能正确处理。</li>
 </ul>
 <span id="more"></span>
 <h2 id="一、背景：为什么需要这个工具？">一、背景：为什么需要这个工具？</h2>
@@ -1371,7 +1371,7 @@ if (!window.__postViewReady) {
 <tr>
 <td style="text-align:left">迁移内容</td>
 <td style="text-align:left">全量（含 Issue、MR 等）</td>
-<td style="text-align:left">Git 仓库 + 用户/成员权限</td>
+<td style="text-align:left">Git 仓库 + 用户/成员权限 + 可见性</td>
 </tr>
 <tr>
 <td style="text-align:left">切换窗口</td>
@@ -1389,205 +1389,408 @@ if (!window.__postViewReady) {
 <p><strong>说明</strong>：若你只是 18.x → 19.x 这类相近版本升级，请直接用官方文档，无需本工具。</p>
 </blockquote>
 <hr>
-<h2 id="三、工具能做什么？">三、工具能做什么？</h2>
-<h3 id="3-1-仓库迁移（6-步）">3.1 仓库迁移（6 步）</h3>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">步骤 1          步骤 2              步骤 3              步骤 4          步骤 5          步骤 6</span><br><span class="line">拉取项目列表 → 创建 Group      → 创建 Project     → Mirror Clone → Push 到新实例 → 输出汇总</span><br><span class="line">   API         (仅 group)          (group/user)        git            git</span><br></pre></td></tr></table></figure>
+<h2 id="三、先选路线">三、先选路线</h2>
+<p>两条路线都会跑仓库脚本和用户脚本。差别只有一处：<strong>有没有个人项目</strong>。</p>
+<p>个人项目（<code>repos.txt</code> 里 <code>namespace_kind</code> 为 <code>user</code>，例如 <code>hanqunfeng/wifitest</code>）必须建在对应用户的命名空间下。新实例上还没有这个用户时，仓库步骤 3 会跳过它。所以用户要在步骤 3 之前建好。</p>
+<p>只有 Group 项目时，没有这种依赖，仓库可以先迁完，用户和成员后补。</p>
 <table>
 <thead>
 <tr>
-<th>步骤</th>
-<th style="text-align:left">说明</th>
+<th></th>
+<th>路线一：只有 Group 项目</th>
+<th>路线二：还有个人项目</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1</td>
-<td style="text-align:left">分页调用 API，生成 <code>repos.txt</code>（含 namespace 类型）</td>
+<td>仓库步骤</td>
+<td>先跑完 <code>1</code> → <code>6</code></td>
+<td><code>1</code>、<code>2</code> 之后插入用户，再跑 <code>3</code> → <code>6</code></td>
 </tr>
 <tr>
-<td>2</td>
-<td style="text-align:left">仅为 Group 命名空间创建 Group；个人 namespace 自动跳过</td>
+<td>用户步骤 1、2、3</td>
+<td>仓库完成之后</td>
+<td>用户 1、2 在仓库步骤 3 <strong>之前</strong>；用户 3 在步骤 6 <strong>之后</strong></td>
 </tr>
 <tr>
-<td>3</td>
-<td style="text-align:left">Group 项目建在 Group 下；个人项目建在用户命名空间下</td>
-</tr>
-<tr>
-<td>4</td>
-<td style="text-align:left">从旧 GitLab <code>git clone --mirror</code> 到本地</td>
-</tr>
-<tr>
-<td>5</td>
-<td style="text-align:left">并行 <code>git push --mirror</code> 到新 GitLab</td>
-</tr>
-<tr>
-<td>6</td>
-<td style="text-align:left">统计成功/失败数量</td>
+<td>用户步骤 4</td>
+<td>可选，见下文。两条路线都放在最后</td>
+<td>同左</td>
 </tr>
 </tbody>
 </table>
-<h3 id="3-2-用户迁移（3-步，独立入口）">3.2 用户迁移（3 步，独立入口）</h3>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">用户步骤 1           用户步骤 2              用户步骤 3</span><br><span class="line">收集项目访问用户  →  在新实例创建本地用户  →  同步 Group/Project 成员</span><br></pre></td></tr></table></figure>
-<p>用户迁移与仓库迁移 <strong>解耦</strong>，可按需执行，不影响仓库步骤编号。</p>
-<h3 id="3-3-迁移范围">3.3 迁移范围</h3>
-<p><strong>包含</strong>：</p>
-<ul class="lvl-0">
-<li class="lvl-2">
-<p>Git 仓库数据（分支、标签、完整提交历史）</p>
-</li>
-<li class="lvl-2">
-<p>用户账号与 Group / Project 成员权限</p>
-</li>
-</ul>
-<p><strong>不包含</strong>：</p>
-<ul class="lvl-0">
-<li class="lvl-2">
-<p>Issue、Merge Request、Wiki</p>
-</li>
-<li class="lvl-2">
-<p>CI/CD 流水线历史、Package Registry 等元数据</p>
-</li>
-</ul>
-<hr>
-<h2 id="四、技术亮点">四、技术亮点</h2>
-<h3 id="4-1-旧版-API-v3-适配">4.1 旧版 API v3 适配</h3>
-<p>GitLab API 版本演进：</p>
+<p>路线一只处理 Group 项目。<code>repos.txt</code> 里若还有个人项目，步骤 2 不会为它们建 Group，步骤 3 会因用户不存在而跳过。确认要迁这些个人项目时，改走路线二：补跑用户步骤 1、2，再执行仓库步骤 3。</p>
+<h2 id="四、安装">四、安装</h2>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> https://github.com/hanqunfeng/gitlab-migrate.git</span><br><span class="line"><span class="built_in">cd</span> gitlab-migrate</span><br><span class="line"><span class="built_in">cp</span> scripts/config.example.sh scripts/config.sh</span><br><span class="line"><span class="built_in">chmod</span> +x gitlab-migrate.sh gitlab-migrate-users.sh scripts/*.sh</span><br></pre></td></tr></table></figure>
+<p><code>scripts/config.sh</code> 已在 <code>.gitignore</code> 中，不要提交到公开仓库。</p>
+<p>环境：bash 4+、<code>curl</code>、<code>jq</code>、<code>git</code>。</p>
+<h2 id="五、配置">五、配置</h2>
+<p>编辑 <code>scripts/config.sh</code>。下面三块分开填：大家共用的、走 HTTPS 才需要的、走 SSH 才需要的。API 和 git 传输是两套凭据，选 SSH 也不能删掉 Token。</p>
+<h3 id="两条路线都要填">两条路线都要填</h3>
 <table>
 <thead>
 <tr>
-<th>版本</th>
-<th style="text-align:left">API v3 状态</th>
+<th>变量</th>
+<th>说明</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>8.x</td>
-<td style="text-align:left">v3 为默认 API</td>
+<td><code>OLD_GITLAB</code></td>
+<td>源 GitLab 地址，如 <code>https://old-gitlab.example.com</code></td>
 </tr>
 <tr>
-<td>9.0</td>
-<td style="text-align:left">引入 v4，v3 仍可用</td>
+<td><code>NEW_GITLAB</code></td>
+<td>目标 GitLab 地址</td>
 </tr>
 <tr>
-<td>9.5</td>
-<td style="text-align:left">v3 停止支持</td>
+<td><code>OLD_TOKEN</code></td>
+<td>源实例 Token。拉列表、读成员需要 <code>api</code>（或 <code>read_api</code>）和 <code>read_repository</code></td>
 </tr>
 <tr>
-<td><strong>11.0</strong></td>
-<td style="text-align:left"><strong>v3 完全移除</strong></td>
+<td><code>NEW_TOKEN</code></td>
+<td>目标实例 Token。建 Group / Project / 用户、改成员需要 <code>api</code>，推代码需要 <code>write_repository</code>。用户迁移需要管理员 <code>api</code>（读邮箱、创建用户）</td>
+</tr>
+<tr>
+<td><code>OLD_GITLAB_API_VERSION</code></td>
+<td>源实例 API，<code>v3</code> 或 <code>v4</code>，默认 <code>v3</code></td>
+</tr>
+<tr>
+<td><code>NEW_GITLAB_API_VERSION</code></td>
+<td>目标实例 API，<strong>固定 <code>v4</code></strong></td>
+</tr>
+<tr>
+<td><code>WORKDIR</code></td>
+<td>工作目录，默认 <code>./gitlab-migration</code></td>
+</tr>
+<tr>
+<td><code>CONCURRENCY</code></td>
+<td>步骤 5 并行 push 数，默认 <code>6</code>。SSH 或大仓库建议降到 <code>2</code> 或 <code>3</code></td>
+</tr>
+<tr>
+<td><code>GIT_RETRY_TIMES</code></td>
+<td>步骤 4/5 在网络中断后的重试次数，默认 <code>3</code>。<code>0</code> 表示不重试。远端 <code>Out of memory</code> 不重试</td>
+</tr>
+<tr>
+<td><code>GIT_RETRY_INTERVAL</code></td>
+<td>重试间隔秒数，默认 <code>15</code></td>
 </tr>
 </tbody>
 </table>
-<p>本工具内置 <strong>v3 → v4</strong> 双 API 适配，支持以下两种迁移组合：</p>
+<p>API 版本只支持下面两种组合。访问 <code>https://&lt;地址&gt;/api/v3/version</code> 和 <code>/api/v4/version</code>，能返回 JSON 的就是该填的版本。</p>
 <table>
 <thead>
 <tr>
-<th style="text-align:left">场景</th>
+<th>场景</th>
 <th><code>OLD_GITLAB_API_VERSION</code></th>
 <th><code>NEW_GITLAB_API_VERSION</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align:left">旧版 → 新版（常见）</td>
+<td>旧版 → 新版（8.x / 9.x 常见）</td>
 <td><code>v3</code></td>
 <td><code>v4</code></td>
 </tr>
 <tr>
-<td style="text-align:left">现代实例互迁</td>
+<td>两个现代实例</td>
 <td><code>v4</code></td>
 <td><code>v4</code></td>
 </tr>
 </tbody>
 </table>
-<h3 id="4-2-Group-与个人项目自动区分">4.2 Group 与个人项目自动区分</h3>
-<p>GitLab 中 <strong>username 与 Group 顶级 path 不能重名</strong>。个人项目（如 <code>hanqunfeng/wifitest</code>）的 namespace 是用户，不应为其创建 Group。</p>
-<p>工具在步骤 1 拉取项目列表时，会识别 <code>namespace_kind</code>：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">group|android|tool|https://gitlab.example.com/android/tool.git</span><br><span class="line">user|hanqunfeng|wifitest|https://gitlab.example.com/hanqunfeng/wifitest.git</span><br></pre></td></tr></table></figure>
-<p>步骤 2 只为 <code>group</code> 类型创建 Group；<code>user</code> 类型自动跳过，在步骤 3 挂到对应用户命名空间下。</p>
-<h3 id="4-3-断点续传">4.3 断点续传</h3>
-<p>各步骤支持重复执行，已完成的资源自动跳过：</p>
+<p>不要把 <code>NEW_GITLAB_API_VERSION</code> 设成 <code>v3</code>。目标实例的写入依赖 v4。</p>
+<p>GitLab 8.x 默认是 v3。9.0 起推荐 v4，v3 仍在。11.0 起 v3 被删除，只能用 v4。</p>
+<h3 id="用户步骤-4-才用到的参数">用户步骤 4 才用到的参数</h3>
+<p><code>INCLUDE_BLOCKED_USERS</code> 决定用户步骤 1 收不收旧实例上已锁定（<code>blocked</code> / <code>ldap_blocked</code>）的用户。用户步骤 4 只处理这里收进来、并由用户步骤 2 写入 <code>users_to_block.txt</code> 的账号。</p>
+<table>
+<thead>
+<tr>
+<th>取值</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>false</code>（默认）</td>
+<td>不收集。没有 <code>users_to_block.txt</code>，用户步骤 4 无事可做</td>
+</tr>
+<tr>
+<td><code>personal</code></td>
+<td>只收集在 <code>repos.txt</code> 里拥有个人项目的 locked 用户。路线二需要迁这些人的个人项目时用这个</td>
+</tr>
+<tr>
+<td><code>true</code></td>
+<td>收集全部 locked 用户。没有个人项目的离职账号也会被建号，并收到密码重置邮件</td>
+</tr>
+</tbody>
+</table>
+<p>两条路线都是等仓库步骤 3、4、5 完成后再跑用户步骤 4。锁定用户的命名空间下可能无法建项目或推代码，所以不能在仓库步骤 3 之前就把他们重新锁定。</p>
+<h3 id="代码传输：HTTPS">代码传输：HTTPS</h3>
+<p>步骤 4、5 默认走 HTTPS。在公共配置之外再加上：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">GIT_PROTOCOL=<span class="string">&quot;https&quot;</span></span><br><span class="line">OLD_GIT_USER=<span class="string">&quot;你的用户名&quot;</span></span><br><span class="line">OLD_GIT_PASSWORD=<span class="string">&quot;登录密码&quot;</span></span><br></pre></td></tr></table></figure>
+<p><code>OLD_TOKEN</code> / <code>NEW_TOKEN</code> 只用于 API。旧版 GitLab 的 <code>private_token</code>（<code>GET /user</code> 返回的那个）不能用于 <code>git clone</code>。git 认的是账号密码、OAuth access token，或 GitLab ≥ 8.11 的 Personal Access Token。</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>用户名</th>
+<th>密码</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>账号密码</td>
+<td>GitLab 用户名</td>
+<td>登录密码</td>
+<td>所有版本，旧实例建议用这个</td>
+</tr>
+<tr>
+<td>OAuth access token</td>
+<td><code>oauth2</code></td>
+<td>OAuth token</td>
+<td>支持 OAuth 的版本</td>
+</tr>
+<tr>
+<td>Personal Access Token</td>
+<td>Token 所属用户</td>
+<td>该 PAT</td>
+<td>GitLab ≥ 8.11</td>
+</tr>
+</tbody>
+</table>
+<p>两项留空时，脚本会看 <code>OLD_TOKEN</code> 是不是旧版 <code>private_token</code>。交互运行会提示输入密码（不落盘）；<code>nohup</code> 下无法输入，必须事先写好 <code>OLD_GIT_PASSWORD</code>。</p>
+<p>大仓库走 HTTPS 时，pack 经过 HTTP 和 TLS，中途可能断开，日志里常见 <code>RPC failed; curl 56</code>、<code>unexpected eof</code>、<code>the remote end hung up unexpectedly</code>。先把缓冲调到 500MB 再重跑。这项只影响 HTTPS。</p>
+<p>这条配置改的是 <strong>跑迁移脚本那台机器</strong>上、<strong>当前跑脚本的用户</strong> 的 Git 客户端（本机 <code>~/.gitconfig</code>），不是 GitLab 服务器，也不是系统用户 <code>git</code>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 在跑 ./gitlab-migrate.sh 的那台机器上、用跑脚本的同一用户执行</span></span><br><span class="line">git config --global http.postBuffer 524288000</span><br></pre></td></tr></table></figure>
+<h3 id="代码传输：SSH">代码传输：SSH</h3>
+<p>不需要 <code>OLD_GIT_PASSWORD</code>。把传输改成 SSH 即可，Token 仍然保留给 API：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">GIT_PROTOCOL=<span class="string">&quot;ssh&quot;</span></span><br></pre></td></tr></table></figure>
+<p><code>repos.txt</code> 里仍是 HTTPS 地址。步骤 4、5 会换成 <code>git@主机:组/项目.git</code>。</p>
+<ol>
+<li class="lvl-3">
+<p>在跑迁移的机器上生成密钥。旧实例建议用 RSA：</p>
+</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ssh-keygen -t rsa -b 4096 -C <span class="string">&quot;gitlab-migrate&quot;</span></span><br><span class="line"><span class="built_in">cat</span> ~/.ssh/id_rsa.pub</span><br></pre></td></tr></table></figure>
+<ol start="2">
+<li class="lvl-3">
+<p>把同一把公钥加到旧、新 GitLab 上有读/写权限的账号。</p>
+</li>
+<li class="lvl-3">
+<p>两边各登录一次，把主机指纹写入 <code>~/.ssh/known_hosts</code>。看到询问时输入 <code>yes</code>：</p>
+</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ssh -T git@旧GitLab主机</span><br><span class="line">ssh -T git@新GitLab主机</span><br></pre></td></tr></table></figure>
+<p>账号公钥和主机指纹不是一回事。公钥只表示这个账号可以登录。每台 GitLab 还有自己的主机密钥。步骤 4/5 使用 <code>BatchMode</code>，指纹不在 <code>known_hosts</code> 里时不会询问，直接报 <code>Host key verification failed</code>。旧实例能 clone、新实例一 push 就失败，通常是因为这台机器以前连过旧主机，新主机名还没有指纹。若提示 <code>REMOTE HOST IDENTIFICATION HAS CHANGED</code>，先删掉 <code>known_hosts</code> 里那一行，再执行 <code>ssh -T</code>。</p>
+<p>密钥口令留空，或先 <code>ssh-add</code>。设了口令又没放进 agent 时，<code>nohup</code> 会停在输入口令。SSH 默认端口 22，其他端口写在 <code>~/.ssh/config</code> 的 <code>Port</code> 里。</p>
+<p>两边网络正常时，峰值带宽差不多。大仓库走 SSH 通常更稳，因为不经过 Git 的 smart HTTP，也不用 <code>http.postBuffer</code>。步骤 5 的每一路 push 都是一条独立 SSH 连接，并发太高时 sshd 会在握手阶段直接断开（<code>kex_exchange_identification: Connection closed</code>），把 <code>CONCURRENCY</code> 降到 <code>2</code> 或 <code>3</code>。</p>
+<h2 id="六、路线一：只有-Group-项目">六、路线一：只有 Group 项目</h2>
+<p>先迁完仓库，再创建用户并同步成员。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">./gitlab-migrate.sh 1    <span class="comment"># 拉取项目列表，生成 repos.txt</span></span><br><span class="line">./gitlab-migrate.sh 2    <span class="comment"># 创建 Group（个人 namespace 会跳过）</span></span><br><span class="line">./gitlab-migrate.sh 3    <span class="comment"># 创建 Group 下的空项目</span></span><br><span class="line">./gitlab-migrate.sh 4    <span class="comment"># 从旧实例 mirror clone 到本地</span></span><br><span class="line">./gitlab-migrate.sh 5    <span class="comment"># mirror push 到新实例</span></span><br><span class="line">./gitlab-migrate.sh 6    <span class="comment"># 看本次成功/失败数量</span></span><br><span class="line"></span><br><span class="line">./gitlab-migrate-users.sh 1    <span class="comment"># 收集有项目访问权的用户</span></span><br><span class="line">./gitlab-migrate-users.sh 2    <span class="comment"># 在新实例创建用户</span></span><br><span class="line">./gitlab-migrate-users.sh 3    <span class="comment"># 同步 Group / Project 成员</span></span><br></pre></td></tr></table></figure>
+<p>仓库多或单仓很大时，步骤 4、5 往往要跑很久，用 <code>nohup</code>，见下文「十一、步骤 4 和 5」。</p>
+<p>需要把旧实例上已锁定的账号在新实例重新锁定时，确认 <code>INCLUDE_BLOCKED_USERS</code> 不是 <code>false</code>，再在最后执行用户步骤 4。</p>
+<h2 id="七、路线二：还有个人项目">七、路线二：还有个人项目</h2>
+<p>用户步骤 1、2 必须夹在仓库步骤 2 和 3 之间。步骤 3 用 <code>repos.txt</code> 里的旧用户名找个人命名空间，用户还没建好就会把这些项目记入 <code>projects_skipped_user.txt</code> 并跳过。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">./gitlab-migrate.sh 1    <span class="comment"># 拉取项目列表（含 group / user）</span></span><br><span class="line">./gitlab-migrate.sh 2    <span class="comment"># 只建 Group</span></span><br><span class="line"></span><br><span class="line">./gitlab-migrate-users.sh 1    <span class="comment"># 收集用户（依赖 repos.txt）</span></span><br><span class="line">./gitlab-migrate-users.sh 2    <span class="comment"># 创建用户。须在仓库步骤 3 之前</span></span><br><span class="line"></span><br><span class="line">./gitlab-migrate.sh 3    <span class="comment"># 创建项目。个人项目此时可以挂到对应用户下</span></span><br><span class="line">./gitlab-migrate.sh 4    <span class="comment"># mirror clone</span></span><br><span class="line">./gitlab-migrate.sh 5    <span class="comment"># mirror push</span></span><br><span class="line">./gitlab-migrate.sh 6    <span class="comment"># 汇总</span></span><br><span class="line"></span><br><span class="line">./gitlab-migrate-users.sh 3    <span class="comment"># 同步成员</span></span><br></pre></td></tr></table></figure>
+<p>若被锁定的用户名下还有个人项目，先把 <code>INCLUDE_BLOCKED_USERS</code> 设为 <code>personal</code>，否则用户步骤 1 不会收集他们，步骤 3 仍然会跳过其个人项目。仓库步骤 3、4、5 都完成后再执行用户步骤 4，把这些账号重新锁定。</p>
+<p>拥有个人项目的用户，新实例上的 username 必须和旧的一致。若顶级路径已被同名 Group 占用，用户步骤 2 会直接失败，不会改成 <code>用户名-user</code>。先在新实例上释放该路径，再重跑用户步骤 2 和仓库步骤 3。</p>
+<h2 id="八、用户步骤-4：按-INCLUDE-BLOCKED-USERS-重新锁定">八、用户步骤 4：按 INCLUDE_BLOCKED_USERS 重新锁定</h2>
+<p>这是可选项，不在两条路线的主序列里，两条路线都放在最后。</p>
+<table>
+<thead>
+<tr>
+<th><code>INCLUDE_BLOCKED_USERS</code></th>
+<th>用户步骤 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>false</code></td>
+<td>不收集 locked 用户，步骤 4 无事可做</td>
+</tr>
+<tr>
+<td><code>personal</code> 或 <code>true</code></td>
+<td>用户步骤 2 创建账号（新建用户默认是 active），并写入 <code>users_to_block.txt</code>。步骤 4 按这个文件重新 block，已经是 blocked 的会跳过</td>
+</tr>
+</tbody>
+</table>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./gitlab-migrate-users.sh 4</span><br></pre></td></tr></table></figure>
+<p><code>./gitlab-migrate-users.sh all</code> 只跑用户步骤 1 到 3，不包含 4。</p>
+<p>新用户创建时会让 GitLab 发密码重置邮件。SSH Key 和 PAT 需要用户自己在新实例上重新添加。</p>
+<h2 id="九、仓库步骤-7：给以前的迁移补可见性">九、仓库步骤 7：给以前的迁移补可见性</h2>
+<p>当前脚本在 <code>MIGRATE_VISIBILITY</code> 为默认的 <code>true</code> 时，步骤 2、3 创建 Group 和 Project 就会带上旧实例的可见性。这次按路线一或路线二跑完的，不用再跑步骤 7。</p>
+<p>步骤 7 给已经用旧版脚本迁完的实例用。那些 Group / Project 当初没传 <code>visibility</code>，在新 GitLab 上全是 <code>private</code>。它只修改可见性，不创建、不删除、不推代码。<code>./gitlab-migrate.sh all</code> 不包含步骤 7。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">./gitlab-migrate.sh 1            <span class="comment"># 旧的 repos.txt 没有 visibility 列时，先重新拉列表</span></span><br><span class="line">./gitlab-migrate.sh 7            <span class="comment"># 交互确认后回填</span></span><br><span class="line">FORCE=<span class="literal">true</span> ./gitlab-migrate.sh 7 <span class="comment"># 跳过确认</span></span><br></pre></td></tr></table></figure>
+<p>顺序是先放宽 Group，再改项目，最后收紧 Group。项目的可见性不能高于父 Group。新实例若在 Admin 里禁用了 <code>public</code> / <code>internal</code>，API 会返回 400/403。<code>MIGRATE_VISIBILITY=false</code> 时，步骤 2、3 和步骤 7 都不改可见性，沿用目标实例的默认值。</p>
+<h2 id="十、各步骤做什么">十、各步骤做什么</h2>
+<p>仓库入口是 <code>./gitlab-migrate.sh</code>，用户入口是 <code>./gitlab-migrate-users.sh</code>。两边的步骤编号互不影响。</p>
 <table>
 <thead>
 <tr>
 <th>步骤</th>
-<th style="text-align:left">跳过条件</th>
+<th>做什么</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>2</td>
-<td style="text-align:left">Group 已存在</td>
+<td>仓库 1</td>
+<td>从旧实例拉项目列表，写成 <code>repos.txt</code>（含 <code>group</code>/<code>user</code> 和可见性）</td>
 </tr>
 <tr>
-<td>3</td>
-<td style="text-align:left">Project 已存在</td>
+<td>仓库 2</td>
+<td>只为 Group 命名空间建 Group。个人 namespace 跳过，避免和用户名抢顶级路径</td>
 </tr>
 <tr>
-<td>4</td>
-<td style="text-align:left">本地 mirror 目录已存在</td>
+<td>仓库 3</td>
+<td>建空项目。Group 项目建在 Group 下，个人项目建在用户命名空间下</td>
+</tr>
+<tr>
+<td>仓库 4</td>
+<td><code>git clone --mirror</code> 到本地 <code>{namespace}/{project}.git</code></td>
+</tr>
+<tr>
+<td>仓库 5</td>
+<td><code>git push --mirror</code> 到新实例。空仓库（没有分支和标签）直接跳过</td>
+</tr>
+<tr>
+<td>仓库 6</td>
+<td>统计本次 <code>success.log</code> / <code>fail.log</code></td>
+</tr>
+<tr>
+<td>仓库 7</td>
+<td>可选。给旧脚本创建的资源回填可见性，见上一节</td>
+</tr>
+<tr>
+<td>用户 1</td>
+<td>按 <code>repos.txt</code> 收集有访问权的用户（含 Group 继承成员和个人项目 owner）</td>
 </tr>
 <tr>
 <td>用户 2</td>
-<td style="text-align:left">用户已存在（按 username / email 匹配）</td>
+<td>在新实例创建用户；已存在则记下 ID 映射</td>
+</tr>
+<tr>
+<td>用户 3</td>
+<td>把 Group / Project 成员同步到新实例</td>
+</tr>
+<tr>
+<td>用户 4</td>
+<td>可选。按 <code>INCLUDE_BLOCKED_USERS</code> 的收集结果重新锁定</td>
 </tr>
 </tbody>
 </table>
-<p>中途失败可单独重试，无需从头来过。</p>
-<h3 id="4-4-并行推送">4.4 并行推送</h3>
-<p>步骤 5 支持配置 <code>CONCURRENCY</code>（默认 6），多仓库并行 mirror push，大幅缩短大批量迁移耗时。</p>
-<hr>
-<h2 id="五、快速上手">五、快速上手</h2>
-<h3 id="5-1-环境要求">5.1 环境要求</h3>
-<ul class="lvl-0">
-<li class="lvl-2">
-<p>bash 4+</p>
-</li>
-<li class="lvl-2">
-<p><code>curl</code>、<code>jq</code>、<code>git</code></p>
-</li>
-</ul>
-<h3 id="5-2-安装与配置">5.2 安装与配置</h3>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 克隆仓库</span></span><br><span class="line">git <span class="built_in">clone</span> https://github.com/hanqunfeng/gitlab-migrate.git</span><br><span class="line"><span class="built_in">cd</span> gitlab-migrate</span><br><span class="line"></span><br><span class="line"><span class="comment"># 创建本地配置</span></span><br><span class="line"><span class="built_in">cp</span> scripts/config.example.sh scripts/config.sh</span><br></pre></td></tr></table></figure>
-<p>编辑 <code>scripts/config.sh</code>，填入源/目标 GitLab 地址与 Token：</p>
+<p><code>repos.txt</code> 每行一条，<code>|</code> 分隔：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">namespace_kind|namespace|project|http_url_to_repo|visibility</span><br></pre></td></tr></table></figure>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">group|android|tool|https://gitlab.example.com/android/tool.git|public</span><br><span class="line">user|hanqunfeng|wifitest|https://gitlab.example.com/hanqunfeng/wifitest.git|internal</span><br></pre></td></tr></table></figure>
+<p>只有 4 列的旧文件仍能读。这种情况下新建资源按 <code>private</code> 处理，步骤 7 会要求先重跑步骤 1。</p>
+<p>可以只跑其中几步：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">./gitlab-migrate.sh              <span class="comment"># 帮助</span></span><br><span class="line">./gitlab-migrate.sh all          <span class="comment"># 仓库步骤 1–6，不含 7，也不含用户步骤</span></span><br><span class="line">./gitlab-migrate.sh 4 5 6</span><br><span class="line">./gitlab-migrate-users.sh all    <span class="comment"># 用户步骤 1–3，不含 4</span></span><br></pre></td></tr></table></figure>
+<h2 id="十一、步骤-4-和-5">十一、步骤 4 和 5</h2>
+<p>这两步搬运全部仓库数据，数量多或单仓大时会跑很久。<code>nohup</code> 不会询问密码或主机指纹，HTTPS 要先写好 <code>OLD_GIT_PASSWORD</code>，SSH 要先做完 <code>ssh -T</code>。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">nohup</span> ./gitlab-migrate.sh 4 &gt; step4-clone.log 2&gt;&amp;1 &amp;</span><br><span class="line"><span class="built_in">nohup</span> ./gitlab-migrate.sh 5 &gt; step5-push.log 2&gt;&amp;1 &amp;</span><br><span class="line"><span class="built_in">tail</span> -f step4-clone.log</span><br></pre></td></tr></table></figure>
+<p>路线二若还要把汇总接在同一次后台任务里，用 <code>nohup ./gitlab-migrate.sh 4 5 6 &gt; migrate-456.log 2&gt;&amp;1 &amp;</code>。路线二的用户步骤 3 仍然要等这次结束再跑。</p>
+<p>网络中断（<code>curl 56</code>、连接重置、超时，以及没有伴随 <code>Out of memory</code> 的 <code>early EOF</code>）会按 <code>GIT_RETRY_TIMES</code> 重试。日志里出现 <code>Out of memory</code> 或 <code>malloc failed</code> 时不重试：那是 <strong>GitLab 服务器</strong>在打包时内存不足，后面的 <code>early EOF</code>、<code>possible repository corruption</code> 是连带报错。</p>
+<p>要改配置的是 <strong>GitLab 所在那台服务器</strong>，不是跑迁移脚本的机器：</p>
 <table>
 <thead>
 <tr>
-<th>变量</th>
-<th style="text-align:left">说明</th>
+<th>报错发生在</th>
+<th>登录哪台机器改配置</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>OLD_GITLAB</code></td>
-<td style="text-align:left">源 GitLab 地址</td>
+<td>步骤 4 <code>clone</code></td>
+<td><strong>源 GitLab</strong>（旧实例）服务器</td>
 </tr>
 <tr>
-<td><code>NEW_GITLAB</code></td>
-<td style="text-align:left">目标 GitLab 地址</td>
-</tr>
-<tr>
-<td><code>OLD_TOKEN</code></td>
-<td style="text-align:left">源实例 PAT（<code>read_repository</code> 或 <code>api</code>）</td>
-</tr>
-<tr>
-<td><code>NEW_TOKEN</code></td>
-<td style="text-align:left">目标实例 PAT（<code>api</code> + <code>write_repository</code>）</td>
-</tr>
-<tr>
-<td><code>CONCURRENCY</code></td>
-<td style="text-align:left">并行 push 数量，默认 <code>6</code></td>
+<td>步骤 5 <code>push</code></td>
+<td><strong>目标 GitLab</strong>（新实例）服务器</td>
 </tr>
 </tbody>
 </table>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 添加执行权限</span></span><br><span class="line"><span class="built_in">chmod</span> +x gitlab-migrate.sh gitlab-migrate-users.sh scripts/*.sh</span><br></pre></td></tr></table></figure>
-<h3 id="5-3-仅迁移-Group-项目">5.3 仅迁移 Group 项目</h3>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">./gitlab-migrate.sh 1    <span class="comment"># 拉取项目列表</span></span><br><span class="line">./gitlab-migrate.sh 2    <span class="comment"># 创建 Group</span></span><br><span class="line">./gitlab-migrate.sh 3    <span class="comment"># 创建 Project</span></span><br><span class="line">./gitlab-migrate.sh 4    <span class="comment"># Mirror clone</span></span><br><span class="line">./gitlab-migrate.sh 5    <span class="comment"># Push</span></span><br><span class="line">./gitlab-migrate.sh 6    <span class="comment"># 查看汇总</span></span><br></pre></td></tr></table></figure>
-<h3 id="5-4-含个人项目的完整流程">5.4 含个人项目的完整流程</h3>
-<p>个人项目要求目标实例上 <strong>已存在对应用户</strong>，推荐顺序：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">./gitlab-migrate.sh 1              <span class="comment"># 拉列表</span></span><br><span class="line">./gitlab-migrate.sh 2              <span class="comment"># 建 Group（跳过个人 namespace）</span></span><br><span class="line"></span><br><span class="line">./gitlab-migrate-users.sh 1        <span class="comment"># 收集用户</span></span><br><span class="line">./gitlab-migrate-users.sh 2        <span class="comment"># 创建用户（须在步骤 3 之前）</span></span><br><span class="line"></span><br><span class="line">./gitlab-migrate.sh 3              <span class="comment"># 建 Project</span></span><br><span class="line">./gitlab-migrate.sh 4 5 6          <span class="comment"># clone / push / 汇总</span></span><br><span class="line"></span><br><span class="line">./gitlab-migrate-users.sh 3        <span class="comment"># 同步成员关系</span></span><br></pre></td></tr></table></figure>
+<p>Omnibus 安装下，打包由系统用户 <code>git</code> 执行，读的是该用户自己的 <code>~/.gitconfig</code>。用 <code>root</code> 或你自己的登录账号执行 <code>git config --global</code> <strong>无效</strong>。在对应 GitLab 服务器上执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> -u git git config --global pack.windowMemory 100m</span><br><span class="line"><span class="built_in">sudo</span> -u git git config --global pack.threads 1</span><br><span class="line"><span class="built_in">sudo</span> -u git git config --global pack.deltaCacheSize 128m</span><br></pre></td></tr></table></figure>
+<p>内存长期紧张时，给 <strong>这台 GitLab 服务器</strong>加 swap，然后再重跑对应步骤。跑迁移脚本那台机器上的 <code>git config</code>、以及当前跑脚本的用户，解决不了远端打包 OOM。</p>
+<p>空仓库没有分支和标签。步骤 5 会直接 <code>[SKIP]</code>，记入 <code>success.log</code>，不会去 push，也不会被误判成网络中断。</p>
+<p>步骤 4 已有本地目录会跳过。中途从 HTTPS 改成 SSH 再跑，已 clone 完的不会重拉。步骤 5 不跳过已成功项，换传输方式后会再 push 一次；远端没有被人改过时，只是再对齐 refs。</p>
+<p>步骤 5 开始前，若已有 <code>success.log</code> / <code>fail.log</code>，会移到 <code>gitlab-migration/history/</code>（文件名带时间戳），再从空文件记录这一次。步骤 6 只统计当前这两个文件。</p>
+<p>每一步结束都会打横幅：全部成功是 <code>[DONE] 步骤 N 完成</code>，有失败或中途退出是 <code>[FAIL] 步骤 N 结束，未全部成功</code>。</p>
+<h2 id="十二、断点续传">十二、断点续传</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>再跑时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仓库 1</td>
+<td>清空并重写 <code>repos.txt</code></td>
+</tr>
+<tr>
+<td>仓库 2</td>
+<td>Group 已存在则跳过；个人 namespace 始终跳过。不修改已有 Group 的可见性</td>
+</tr>
+<tr>
+<td>仓库 3</td>
+<td>同路径项目已存在则跳过。不修改已有项目的可见性</td>
+</tr>
+<tr>
+<td>仓库 4</td>
+<td>本地 <code>{namespace}/{project}.git/</code> 已存在则跳过。失败会删掉残缺目录</td>
+</tr>
+<tr>
+<td>仓库 5</td>
+<td>不跳过已成功项。空仓库跳过。失败记在本次 <code>fail.log</code></td>
+</tr>
+<tr>
+<td>仓库 7</td>
+<td>已是目标可见性则跳过</td>
+</tr>
+<tr>
+<td>用户 2</td>
+<td>用户名或邮箱已存在则只记映射</td>
+</tr>
+<tr>
+<td>用户 3</td>
+<td>成员已在且权限够则跳过，否则尝试提升</td>
+</tr>
+<tr>
+<td>用户 4</td>
+<td>新实例上已是 blocked 则跳过</td>
+</tr>
+</tbody>
+</table>
+<h2 id="十三、目录与日志">十三、目录与日志</h2>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">.</span><br><span class="line">├── gitlab-migrate.sh              # 仓库步骤 1–6，另有可选的 7</span><br><span class="line">├── gitlab-migrate-users.sh        # 用户步骤 1–4</span><br><span class="line">├── scripts/</span><br><span class="line">│   ├── config.example.sh</span><br><span class="line">│   ├── config.sh                  # 本地配置，不提交</span><br><span class="line">│   ├── step-01 … step-07</span><br><span class="line">│   └── user-step-01 … user-step-04</span><br><span class="line">└── gitlab-migration/              # 运行时目录，自动创建</span><br><span class="line">    ├── repos.txt</span><br><span class="line">    ├── groups_created.txt</span><br><span class="line">    ├── projects_created.txt</span><br><span class="line">    ├── projects_skipped_user.txt</span><br><span class="line">    ├── users.txt                  # old_id|username|email|name|state</span><br><span class="line">    ├── users_mapped.txt           # old_id|new_id|username|email</span><br><span class="line">    ├── users_created.txt</span><br><span class="line">    ├── users_to_block.txt         # 用户步骤 4 读取</span><br><span class="line">    ├── members_fail.log</span><br><span class="line">    ├── success.log                # 本次 push</span><br><span class="line">    ├── fail.log</span><br><span class="line">    ├── history/</span><br><span class="line">    └── &#123;namespace&#125;/&#123;project&#125;.git/</span><br></pre></td></tr></table></figure>
+<p>日志前缀：<code>[INFO]</code> 流程，<code>[CREATED]</code> 新建，<code>[SKIP]</code> 跳过，<code>[CLONE]</code> / <code>[PUSH]</code> git 操作，<code>[OK]</code> / <code>[FAIL]</code> 步骤 5 的结果，<code>[BLOCKED]</code> 用户步骤 4 锁定成功，<code>[ERROR]</code> 错误。</p>
+<p>本工具不提供远程删除。新版 GitLab 的删除多数是延迟删除，API 删掉后仍要等保留期。误建的 Group / Project 在 Web 或 Admin 里删。本地 mirror 直接删 <code>gitlab-migration/</code> 下对应目录。</p>
+<h2 id="十四、常见问题">十四、常见问题</h2>
+<h3 id="个人项目在步骤-3-被跳过">个人项目在步骤 3 被跳过</h3>
+<p>看 <code>projects_skipped_user.txt</code>。</p>
+<ol>
+<li class="lvl-3">
+<p>新实例上还没有这个用户：这是路线二的顺序问题。先跑用户步骤 2，再重跑仓库步骤 3。</p>
+</li>
+<li class="lvl-3">
+<p>该用户在旧实例是 <code>blocked</code>，而 <code>INCLUDE_BLOCKED_USERS</code> 仍是 <code>false</code>：改成 <code>personal</code> 后重跑用户步骤 1、2，再重跑仓库步骤 3。仓库步骤 3、4、5 完成后再跑用户步骤 4。</p>
+</li>
+</ol>
+<h3 id="创建用户报-username-已被占用，用户列表里却没有">创建用户报 username 已被占用，用户列表里却没有</h3>
+<p>用户名和 Group 的顶级路径共用命名空间。以前若把个人 namespace 建成了 Group，就无法再创建同名用户。在 Admin 里删除那个 Group（等延迟删除结束），确认仓库步骤 2 会跳过 <code>user</code> namespace，然后重试。有个人项目的用户不能改用别的用户名。</p>
+<h3 id="API-返回-You-are-being-redirected">API 返回 <code>You are being redirected</code></h3>
+<p>常见原因是 API 版本和实例不一致，或项目路径里的 <code>/</code> 没有编码成 <code>%2F</code>。路径里的 <code>.</code> 也要编成 <code>%2E</code>，否则 Rails 会把最后一段的 <code>.xxx</code> 当成响应格式。脚本已处理这两种编码。</p>
+<h3 id="旧版-v3-拉到的成员是空的">旧版 v3 拉到的成员是空的</h3>
+<p><code>/projects/:id/members</code> 只有直接成员，Group 继承的成员在 <code>/groups/:id/members</code>。个人项目的成员列表经常是空的，权限在 owner 上，脚本会收集 owner。v3 的 namespace 没有 <code>kind</code>，步骤 1 用 <code>owner_id</code> 判断是不是个人项目。</p>
+<h3 id="clone-push-仍在问密码">clone / push 仍在问密码</h3>
+<p>HTTPS 下检查 <code>OLD_GIT_USER</code> / <code>OLD_GIT_PASSWORD</code>，或确认 <code>OLD_TOKEN</code> 是真正的 PAT 而不是旧版 <code>private_token</code>。SSH 下这不是密码问题，先看是不是 <code>Host key verification failed</code>。</p>
+<h3 id="提示没有-scripts-config-sh">提示没有 <code>scripts/config.sh</code></h3>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cp</span> scripts/config.example.sh scripts/config.sh</span><br></pre></td></tr></table></figure>
 <hr>
-<h2 id="六、配套文档">六、配套文档</h2>
+<h2 id="十五、配套文档">十五、配套文档</h2>
 <p>仓库内还附带 GitLab 新实例部署相关文档，方便「新装 + 迁移」一条龙：</p>
 <ul class="lvl-0">
 <li class="lvl-2">
@@ -1604,8 +1807,8 @@ if (!window.__postViewReady) {
 </li>
 </ul>
 <hr>
-<h2 id="七、总结">七、总结</h2>
-<p><code>gitlab-migrate</code> 面向 <strong>GitLab 跨多个大版本迁移</strong> 这一特定场景，用 Shell 脚本把「拉列表 → 建资源 → mirror 迁移 → 同步权限」串成可重复执行、可断点续跑的流水线。相比手工逐个 <code>git clone --mirror</code> + <code>git push --mirror</code>，以及自己处理 v3 API、Group/个人项目差异，这套工具能显著降低出错率和人力成本。</p>
+<h2 id="十六、总结">十六、总结</h2>
+<p><code>gitlab-migrate</code> 面向 <strong>GitLab 跨多个大版本迁移</strong> 这一特定场景，用 Shell 脚本把「拉列表 → 建资源 → mirror 迁移 → 同步权限」串成可重复执行、可断点续跑的流水线，同时对齐旧实例的项目可见性，避免迁移后项目全变 <code>private</code>。相比手工逐个 <code>git clone --mirror</code> + <code>git push --mirror</code>，以及自己处理 v3 API、Group/个人项目差异，这套工具能显著降低出错率和人力成本。</p>
 <p>如果你正面临旧 GitLab 无法升级、又需要把代码迁到现代实例的困境，欢迎试用。</p>
 <ul class="lvl-0">
 <li class="lvl-2">
@@ -1765,7 +1968,7 @@ if (!window.__postViewReady) {
       <i class="fa fa-coffee"></i>
     </span>
       <span>站点阅读时长 &asymp;</span>
-    <span title="站点阅读时长">65:54</span>
+    <span title="站点阅读时长">66:11</span>
   </span>
 </div>
 <div class="busuanzi-count">

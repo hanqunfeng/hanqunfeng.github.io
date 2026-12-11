@@ -22,15 +22,15 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"blog.hanqunfeng.com","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"base16/atelier-seaside-light","dark":"tomorrow-night-bright"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":true,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="摘要  本文档介绍 GitLab REST API 的 v3 与 v4 差异，并结合本仓库迁移工具的实际调用场景说明：如何判断版本、常见接口对比、v4 独有能力，以及排障要点。 官方背景：GitLab 自 9.0 起引入并推荐 API v4；9.5 起 v3 停止支持；11.0 起 v3 被完全移除。现代实例（11.0+）只能使用 v4。">
+    <meta name="description" content="摘要  本文档介绍 GitLab REST API 的 v3 与 v4 差异，并结合本仓库迁移工具的实际调用场景说明：如何判断版本、常见接口对比、v4 新增与完善的能力，以及排障要点。 官方背景：GitLab 自 9.0 起引入并推荐 API v4；9.5 起 v3 弃用（不再支持）；11.0 起 v3 被完全移除。现代实例（11.0+）只能使用 v4。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="GitLab API 指南（v3 与 v4 对比）">
 <meta property="og:url" content="https://blog.hanqunfeng.com/2026/07/09/gitlab-api/index.html">
 <meta property="og:site_name" content="飘逸峰的博客">
-<meta property="og:description" content="摘要  本文档介绍 GitLab REST API 的 v3 与 v4 差异，并结合本仓库迁移工具的实际调用场景说明：如何判断版本、常见接口对比、v4 独有能力，以及排障要点。 官方背景：GitLab 自 9.0 起引入并推荐 API v4；9.5 起 v3 停止支持；11.0 起 v3 被完全移除。现代实例（11.0+）只能使用 v4。">
+<meta property="og:description" content="摘要  本文档介绍 GitLab REST API 的 v3 与 v4 差异，并结合本仓库迁移工具的实际调用场景说明：如何判断版本、常见接口对比、v4 新增与完善的能力，以及排障要点。 官方背景：GitLab 自 9.0 起引入并推荐 API v4；9.5 起 v3 弃用（不再支持）；11.0 起 v3 被完全移除。现代实例（11.0+）只能使用 v4。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-07-09T13:30:05.000Z">
-<meta property="article:modified_time" content="2026-12-10T08:17:35.163Z">
+<meta property="article:modified_time" content="2026-12-11T03:13:17.503Z">
 <meta property="article:author" content="飘逸峰">
 <meta property="article:tag" content="git">
 <meta property="article:tag" content="gitlab">
@@ -973,7 +973,7 @@ i.ban {
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%91%98%E8%A6%81"><span class="nav-number">1.</span> <span class="nav-text">摘要</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%89%88%E6%9C%AC%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="nav-number">2.</span> <span class="nav-text">版本生命周期</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A6%82%E4%BD%95%E5%88%A4%E6%96%AD%E5%AE%9E%E4%BE%8B%E4%BD%BF%E7%94%A8-v3-%E8%BF%98%E6%98%AF-v4"><span class="nav-number">3.</span> <span class="nav-text">如何判断实例使用 v3 还是 v4</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%B1%E5%90%8C%E5%9F%BA%E7%A1%80"><span class="nav-number">4.</span> <span class="nav-text">共同基础</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E7%A1%80-URL-%E6%A0%BC%E5%BC%8F"><span class="nav-number">4.1.</span> <span class="nav-text">基础 URL 格式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AE%A4%E8%AF%81%E6%96%B9%E5%BC%8F%EF%BC%88v3-v4-%E7%9B%B8%E5%90%8C%EF%BC%89"><span class="nav-number">4.2.</span> <span class="nav-text">认证方式（v3 &#x2F; v4 相同）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%B7%AF%E5%BE%84%E7%BC%96%E7%A0%81%EF%BC%88v3-v4-%E5%9D%87%E9%9C%80%E6%B3%A8%E6%84%8F%EF%BC%89"><span class="nav-number">4.3.</span> <span class="nav-text">路径编码（v3 &#x2F; v4 均需注意）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%88%86%E9%A1%B5%EF%BC%88%E5%9F%BA%E6%9C%AC%E7%9B%B8%E5%90%8C%EF%BC%89"><span class="nav-number">4.4.</span> <span class="nav-text">分页（基本相同）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%BF%81%E7%A7%BB%E7%9B%B8%E5%85%B3%E6%8E%A5%E5%8F%A3%E5%AF%B9%E6%AF%94"><span class="nav-number">5.</span> <span class="nav-text">迁移相关接口对比</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1%EF%BC%89%E8%8E%B7%E5%8F%96%E7%89%88%E6%9C%AC%E4%BF%A1%E6%81%AF"><span class="nav-number">5.1.</span> <span class="nav-text">1）获取版本信息</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2%EF%BC%89%E9%A1%B9%E7%9B%AE%E5%88%97%E8%A1%A8"><span class="nav-number">5.2.</span> <span class="nav-text">2）项目列表</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3%EF%BC%89%E8%8E%B7%E5%8F%96%E5%8D%95%E4%B8%AA%E9%A1%B9%E7%9B%AE"><span class="nav-number">5.3.</span> <span class="nav-text">3）获取单个项目</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4%EF%BC%89Group-%E7%AE%A1%E7%90%86"><span class="nav-number">5.4.</span> <span class="nav-text">4）Group 管理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5%EF%BC%89Project-%E7%AE%A1%E7%90%86"><span class="nav-number">5.5.</span> <span class="nav-text">5）Project 管理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6%EF%BC%89%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86"><span class="nav-number">5.6.</span> <span class="nav-text">6）用户管理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7%EF%BC%89%E6%88%90%E5%91%98%EF%BC%88Members%EF%BC%89%E2%80%94%E2%80%94%E5%B7%AE%E5%BC%82%E6%9C%80%E5%A4%A7"><span class="nav-number">5.7.</span> <span class="nav-text">7）成员（Members）——差异最大</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8%EF%BC%89Namespaces%EF%BC%88v4-%E7%8B%AC%E6%9C%89%EF%BC%8C%E8%BF%81%E7%A7%BB%E5%85%B3%E9%94%AE%EF%BC%89"><span class="nav-number">5.8.</span> <span class="nav-text">8）Namespaces（v4 独有，迁移关键）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#v4-%E7%8B%AC%E6%9C%89%E8%83%BD%E5%8A%9B%E6%A6%82%E8%A7%88"><span class="nav-number">6.</span> <span class="nav-text">v4 独有能力概览</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#REST-API-%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%B8%80%E8%87%B4%E6%80%A7"><span class="nav-number">6.1.</span> <span class="nav-text">REST API 设计与一致性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%90%E5%91%98%E4%B8%8E%E6%9D%83%E9%99%90"><span class="nav-number">6.2.</span> <span class="nav-text">成员与权限</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%91%BD%E5%90%8D%E7%A9%BA%E9%97%B4%E4%B8%8E%E7%BB%84%E7%BB%87%E7%BB%93%E6%9E%84"><span class="nav-number">6.3.</span> <span class="nav-text">命名空间与组织结构</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#CI-CD-%E4%B8%8E-DevOps"><span class="nav-number">6.4.</span> <span class="nav-text">CI&#x2F;CD 与 DevOps</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%89%E5%85%A8%E4%B8%8E%E5%90%88%E8%A7%84"><span class="nav-number">6.5.</span> <span class="nav-text">安全与合规</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9B%86%E6%88%90%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96"><span class="nav-number">6.6.</span> <span class="nav-text">集成与自动化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B6%E4%BB%96%E7%8E%B0%E4%BB%A3%E8%83%BD%E5%8A%9B"><span class="nav-number">6.7.</span> <span class="nav-text">其他现代能力</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="nav-number">7.</span> <span class="nav-text">常见问题</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#API-%E8%BF%94%E5%9B%9E-HTML-%E9%87%8D%E5%AE%9A%E5%90%91%EF%BC%88You-are-being-redirected%EF%BC%89"><span class="nav-number">7.1.</span> <span class="nav-text">API 返回 HTML 重定向（You are being redirected）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#v3-%E6%8B%89%E5%8F%96%E6%88%90%E5%91%98%E4%B8%BA%E7%A9%BA"><span class="nav-number">7.2.</span> <span class="nav-text">v3 拉取成员为空</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%88%9B%E5%BB%BA%E7%94%A8%E6%88%B7%E6%8A%A5-username-%E5%B7%B2%E8%A2%AB%E4%BD%BF%E7%94%A8"><span class="nav-number">7.3.</span> <span class="nav-text">创建用户报 username 已被使用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A6%82%E4%BD%95%E5%88%A4%E6%96%AD%E8%AF%A5%E7%94%A8%E5%93%AA%E4%B8%AA%E7%89%88%E6%9C%AC"><span class="nav-number">7.4.</span> <span class="nav-text">如何判断该用哪个版本</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E9%93%BE%E6%8E%A5"><span class="nav-number">8.</span> <span class="nav-text">参考链接</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%91%98%E8%A6%81"><span class="nav-number">1.</span> <span class="nav-text">摘要</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%89%88%E6%9C%AC%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="nav-number">2.</span> <span class="nav-text">版本生命周期</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A6%82%E4%BD%95%E5%88%A4%E6%96%AD%E5%AE%9E%E4%BE%8B%E4%BD%BF%E7%94%A8-v3-%E8%BF%98%E6%98%AF-v4"><span class="nav-number">3.</span> <span class="nav-text">如何判断实例使用 v3 还是 v4</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%B1%E5%90%8C%E5%9F%BA%E7%A1%80"><span class="nav-number">4.</span> <span class="nav-text">共同基础</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E7%A1%80-URL-%E6%A0%BC%E5%BC%8F"><span class="nav-number">4.1.</span> <span class="nav-text">基础 URL 格式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AE%A4%E8%AF%81%E6%96%B9%E5%BC%8F%EF%BC%88v3-v4-%E7%9B%B8%E5%90%8C%EF%BC%89"><span class="nav-number">4.2.</span> <span class="nav-text">认证方式（v3 &#x2F; v4 相同）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%B7%AF%E5%BE%84%E7%BC%96%E7%A0%81%EF%BC%88v3-v4-%E5%9D%87%E9%9C%80%E6%B3%A8%E6%84%8F%EF%BC%89"><span class="nav-number">4.3.</span> <span class="nav-text">路径编码（v3 &#x2F; v4 均需注意）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%88%86%E9%A1%B5%EF%BC%88%E5%9F%BA%E6%9C%AC%E7%9B%B8%E5%90%8C%EF%BC%89"><span class="nav-number">4.4.</span> <span class="nav-text">分页（基本相同）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%BF%81%E7%A7%BB%E7%9B%B8%E5%85%B3%E6%8E%A5%E5%8F%A3%E5%AF%B9%E6%AF%94"><span class="nav-number">5.</span> <span class="nav-text">迁移相关接口对比</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1%EF%BC%89%E8%8E%B7%E5%8F%96%E7%89%88%E6%9C%AC%E4%BF%A1%E6%81%AF"><span class="nav-number">5.1.</span> <span class="nav-text">1）获取版本信息</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2%EF%BC%89%E9%A1%B9%E7%9B%AE%E5%88%97%E8%A1%A8"><span class="nav-number">5.2.</span> <span class="nav-text">2）项目列表</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3%EF%BC%89%E8%8E%B7%E5%8F%96%E5%8D%95%E4%B8%AA%E9%A1%B9%E7%9B%AE"><span class="nav-number">5.3.</span> <span class="nav-text">3）获取单个项目</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4%EF%BC%89Group-%E7%AE%A1%E7%90%86"><span class="nav-number">5.4.</span> <span class="nav-text">4）Group 管理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5%EF%BC%89Project-%E7%AE%A1%E7%90%86"><span class="nav-number">5.5.</span> <span class="nav-text">5）Project 管理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6%EF%BC%89%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86"><span class="nav-number">5.6.</span> <span class="nav-text">6）用户管理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7%EF%BC%89%E6%88%90%E5%91%98%EF%BC%88Members%EF%BC%89%E2%80%94%E2%80%94%E5%B7%AE%E5%BC%82%E6%9C%80%E5%A4%A7"><span class="nav-number">5.7.</span> <span class="nav-text">7）成员（Members）——差异最大</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8%EF%BC%89Namespaces%EF%BC%88%E8%BF%81%E7%A7%BB%E5%85%B3%E9%94%AE%EF%BC%89"><span class="nav-number">5.8.</span> <span class="nav-text">8）Namespaces（迁移关键）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#v4-%E6%96%B0%E5%A2%9E%E4%B8%8E%E5%AE%8C%E5%96%84%E7%9A%84%E8%83%BD%E5%8A%9B%E6%A6%82%E8%A7%88"><span class="nav-number">6.</span> <span class="nav-text">v4 新增与完善的能力概览</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#REST-API-%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%B8%80%E8%87%B4%E6%80%A7"><span class="nav-number">6.1.</span> <span class="nav-text">REST API 设计与一致性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%90%E5%91%98%E4%B8%8E%E6%9D%83%E9%99%90"><span class="nav-number">6.2.</span> <span class="nav-text">成员与权限</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%91%BD%E5%90%8D%E7%A9%BA%E9%97%B4%E4%B8%8E%E7%BB%84%E7%BB%87%E7%BB%93%E6%9E%84"><span class="nav-number">6.3.</span> <span class="nav-text">命名空间与组织结构</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#CI-CD-%E4%B8%8E-DevOps"><span class="nav-number">6.4.</span> <span class="nav-text">CI&#x2F;CD 与 DevOps</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%89%E5%85%A8%E4%B8%8E%E5%90%88%E8%A7%84"><span class="nav-number">6.5.</span> <span class="nav-text">安全与合规</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9B%86%E6%88%90%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96"><span class="nav-number">6.6.</span> <span class="nav-text">集成与自动化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B6%E4%BB%96%E7%8E%B0%E4%BB%A3%E8%83%BD%E5%8A%9B"><span class="nav-number">6.7.</span> <span class="nav-text">其他现代能力</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="nav-number">7.</span> <span class="nav-text">常见问题</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#API-%E8%BF%94%E5%9B%9E-HTML-%E9%87%8D%E5%AE%9A%E5%90%91%EF%BC%88You-are-being-redirected%EF%BC%89"><span class="nav-number">7.1.</span> <span class="nav-text">API 返回 HTML 重定向（You are being redirected）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#v3-%E6%8B%89%E5%8F%96%E6%88%90%E5%91%98%E4%B8%BA%E7%A9%BA"><span class="nav-number">7.2.</span> <span class="nav-text">v3 拉取成员为空</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%88%9B%E5%BB%BA%E7%94%A8%E6%88%B7%E6%8A%A5-username-%E5%B7%B2%E8%A2%AB%E4%BD%BF%E7%94%A8"><span class="nav-number">7.3.</span> <span class="nav-text">创建用户报 username 已被使用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A6%82%E4%BD%95%E5%88%A4%E6%96%AD%E8%AF%A5%E7%94%A8%E5%93%AA%E4%B8%AA%E7%89%88%E6%9C%AC"><span class="nav-number">7.4.</span> <span class="nav-text">如何判断该用哪个版本</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E9%93%BE%E6%8E%A5"><span class="nav-number">8.</span> <span class="nav-text">参考链接</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -1060,13 +1060,6 @@ i.ban {
   </div>
   <ul class="popular-posts">
     <li class="popular-posts-item">
-      <a class="popular-posts-link" href="/2026/07/03/gitlab-migrate/" rel="bookmark">
-        <time class="popular-posts-time">2026-07-03</time>
-        <br>
-      【开源工具】GitLab 跨大版本迁移实战：告别逐级升级，一键迁移仓库与用户权限
-      </a>
-    </li>
-    <li class="popular-posts-item">
       <a class="popular-posts-link" href="/2026/12/09/gitlab-ctl-commands/" rel="bookmark">
         <time class="popular-posts-time">2026-12-09</time>
         <br>
@@ -1074,10 +1067,10 @@ i.ban {
       </a>
     </li>
     <li class="popular-posts-item">
-      <a class="popular-posts-link" href="/2026/12/10/gitlab-admin-first-login/" rel="bookmark">
-        <time class="popular-posts-time">2026-12-10</time>
+      <a class="popular-posts-link" href="/2026/07/03/gitlab-migrate/" rel="bookmark">
+        <time class="popular-posts-time">2026-07-03</time>
         <br>
-      GitLab 管理员首次登录：改密码、语言设置与两条安全提示处理
+      【开源工具】GitLab 跨大版本迁移实战：告别逐级升级，一键迁移仓库与用户权限
       </a>
     </li>
     <li class="popular-posts-item">
@@ -1088,10 +1081,17 @@ i.ban {
       </a>
     </li>
     <li class="popular-posts-item">
-      <a class="popular-posts-link" href="/2022/09/26/mysql8-only_full_group_by/" rel="bookmark">
-        <time class="popular-posts-time">2022-09-26</time>
+      <a class="popular-posts-link" href="/2026/12/09/gitlab-https-cert/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-09</time>
         <br>
-      MySql--ONLY_FULL_GROUP_BY
+      GitLab 配置 HTTPS 证书指南（Omnibus）
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2025/07/02/k8s-namespace/" rel="bookmark">
+        <time class="popular-posts-time">2025-07-02</time>
+        <br>
+      K8S 之 Namespace
       </a>
     </li>
   </ul>
@@ -1150,7 +1150,7 @@ i.ban {
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-10 16:17:35" itemprop="dateModified" datetime="2026-12-10T16:17:35+08:00">2026-12-10</time>
+      <time title="修改时间：2026-12-11 11:13:17" itemprop="dateModified" datetime="2026-12-11T11:13:17+08:00">2026-12-11</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1266,14 +1266,14 @@ if (!window.__postViewReady) {
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3.7k</span>
+      <span>4.5k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>14 分钟</span>
+      <span>16 分钟</span>
     </span>
 
         </div>
@@ -1324,8 +1324,8 @@ if (!window.__postViewReady) {
 </nav>
 <h2 id="摘要">摘要</h2>
 <ul class="lvl-0">
-<li class="lvl-2">本文档介绍 GitLab REST API 的 <strong>v3</strong> 与 <strong>v4</strong> 差异，并结合本仓库迁移工具的实际调用场景说明：如何判断版本、常见接口对比、v4 独有能力，以及排障要点。</li>
-<li class="lvl-2">官方背景：GitLab 自 <strong>9.0</strong> 起引入并推荐 <strong>API v4</strong>；<strong>9.5</strong> 起 v3 停止支持；<strong>11.0</strong> 起 v3 被完全移除。现代实例（11.0+）只能使用 v4。</li>
+<li class="lvl-2">本文档介绍 GitLab REST API 的 <strong>v3</strong> 与 <strong>v4</strong> 差异，并结合本仓库迁移工具的实际调用场景说明：如何判断版本、常见接口对比、v4 新增与完善的能力，以及排障要点。</li>
+<li class="lvl-2">官方背景：GitLab 自 <strong>9.0</strong> 起引入并推荐 <strong>API v4</strong>；<strong>9.5</strong> 起 v3 弃用（不再支持）；<strong>11.0</strong> 起 v3 被完全移除。现代实例（11.0+）只能使用 v4。</li>
 </ul>
 <span id="more"></span>
 <h2 id="版本生命周期">版本生命周期</h2>
@@ -1350,7 +1350,7 @@ if (!window.__postViewReady) {
 </tr>
 <tr>
 <td style="text-align:left">9.5（2017-08-22）</td>
-<td style="text-align:left"><strong>停止支持（Unsupported）</strong></td>
+<td style="text-align:left"><strong>弃用（Deprecated，仍可用但不再支持）</strong></td>
 <td style="text-align:left">推荐使用</td>
 </tr>
 <tr>
@@ -1362,17 +1362,20 @@ if (!window.__postViewReady) {
 </table>
 <h2 id="如何判断实例使用-v3-还是-v4">如何判断实例使用 v3 还是 v4</h2>
 <p>在浏览器或终端分别探测：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 探测 v4</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/version&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># 探测 v3（仅旧实例可能成功，gitlab 8.13 以后才加入 /version 这个接口）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/version&quot;</span> | jq .</span><br></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 探测 v4</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/version&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># 探测 v3（仅旧实例可能成功；/version 是 GitLab 8.13 起才提供的接口）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/version&quot;</span> | jq .</span><br></pre></td></tr></table></figure>
 <p>能返回 JSON（含 <code>version</code> 字段）的路径，即为该实例应使用的 API 版本。</p>
+<blockquote>
+<p>若两个 <code>/version</code> 都拿不到 JSON（典型情况：GitLab &lt; 8.13，请求会被 302 到登录页），改用项目列表接口兜底探测：能返回数组的 <code>/api/v3/projects?per_page=1</code> 或 <code>/api/v4/projects?per_page=1</code>，即为可用版本；两者都可用时优先 v4。</p>
+</blockquote>
 <h2 id="共同基础">共同基础</h2>
 <p>下文示例统一使用以下变量，复制前请替换为你的实际值：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">GITLAB=<span class="string">&quot;https://gitlab.example.com&quot;</span>   <span class="comment"># GitLab 地址，不要带末尾斜杠</span></span><br><span class="line">TOKEN=<span class="string">&quot;your_personal_access_token&quot;</span>    <span class="comment"># PAT 或旧版 Private Token</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 示例路径</span></span><br><span class="line">GROUP=<span class="string">&quot;android&quot;</span></span><br><span class="line">PROJECT=<span class="string">&quot;tool&quot;</span></span><br><span class="line">PROJECT_PATH=<span class="string">&quot;android/tool&quot;</span>              <span class="comment"># group 项目</span></span><br><span class="line">USER_PROJECT_PATH=<span class="string">&quot;hanqunfeng/wifitest&quot;</span>  <span class="comment"># 个人项目</span></span><br><span class="line">USERNAME=<span class="string">&quot;hanqunfeng&quot;</span></span><br><span class="line">USER_ID=<span class="string">&quot;42&quot;</span></span><br><span class="line">NAMESPACE_ID=<span class="string">&quot;123&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># URL 编码（含斜杠的路径必须编码）</span></span><br><span class="line">ENCODED_PATH=$(jq -nr --arg v <span class="string">&quot;<span class="variable">$PROJECT_PATH</span>&quot;</span> <span class="string">&#x27;$v|@uri&#x27;</span>)</span><br><span class="line">ENCODED_USER_PATH=$(jq -nr --arg v <span class="string">&quot;<span class="variable">$USER_PROJECT_PATH</span>&quot;</span> <span class="string">&#x27;$v|@uri&#x27;</span>)</span><br></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">GITLAB=<span class="string">&quot;https://gitlab.example.com&quot;</span>   <span class="comment"># GitLab 地址，不要带末尾斜杠</span></span><br><span class="line">TOKEN=<span class="string">&quot;your_personal_access_token&quot;</span>    <span class="comment"># PAT 或旧版 Private Token</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 示例路径</span></span><br><span class="line">GROUP=<span class="string">&quot;android&quot;</span></span><br><span class="line">PROJECT=<span class="string">&quot;tool&quot;</span></span><br><span class="line">PROJECT_PATH=<span class="string">&quot;android/tool&quot;</span>              <span class="comment"># group 项目</span></span><br><span class="line">USER_PROJECT_PATH=<span class="string">&quot;hanqunfeng/wifitest&quot;</span>  <span class="comment"># 个人项目</span></span><br><span class="line">USERNAME=<span class="string">&quot;hanqunfeng&quot;</span></span><br><span class="line">USER_ID=<span class="string">&quot;42&quot;</span></span><br><span class="line">NAMESPACE_ID=<span class="string">&quot;123&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># URL 编码（斜杠 → %2F；末段的点号 → %2E，避免被 Rails 当成响应格式）</span></span><br><span class="line">ENCODED_PATH=$(jq -nr --arg v <span class="string">&quot;<span class="variable">$PROJECT_PATH</span>&quot;</span> <span class="string">&#x27;$v|@uri|gsub(&quot;\\.&quot;; &quot;%2E&quot;)&#x27;</span>)</span><br><span class="line">ENCODED_USER_PATH=$(jq -nr --arg v <span class="string">&quot;<span class="variable">$USER_PROJECT_PATH</span>&quot;</span> <span class="string">&#x27;$v|@uri|gsub(&quot;\\.&quot;; &quot;%2E&quot;)&#x27;</span>)</span><br></pre></td></tr></table></figure>
 <h3 id="基础-URL-格式">基础 URL 格式</h3>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">https://&lt;gitlab-host&gt;/api/v3/&lt;endpoint&gt;   # 旧版</span><br><span class="line">https://&lt;gitlab-host&gt;/api/v4/&lt;endpoint&gt;   # 现代</span><br></pre></td></tr></table></figure>
 <h3 id="认证方式（v3-v4-相同）">认证方式（v3 / v4 相同）</h3>
 <p>新版本使用 <code>Personal Access Token（PAT）</code>，老版本使用 <code>Private Token</code>，通过请求头传递：</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># v4 认证示例</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects?per_page=10&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3 认证示例（仅旧实例）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/projects?per_page=10&quot;</span> | jq .</span><br></pre></td></tr></table></figure>
-<p>创建<code>Personal Access Token（PAT）</code>时分配的常见权限（迁移相关）, <code>Private Token</code> 拥有全部权限：</p>
+<p>创建 <code>Personal Access Token（PAT）</code> 时分配的常见权限（迁移相关）；旧版 <code>Private Token</code> 等价于该用户的全部 API 权限：</p>
 <table>
 <thead>
 <tr>
@@ -1403,7 +1406,10 @@ if (!window.__postViewReady) {
 <p>项目路径 <code>group/subgroup/project</code> 中的 <code>/</code> 必须 URL 编码为 <code>%2F</code>：</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 错误：未编码，可能返回 HTML 重定向</span></span><br><span class="line">/api/v4/projects/group/subgroup/project</span><br><span class="line"></span><br><span class="line"><span class="comment"># 正确</span></span><br><span class="line">/api/v4/projects/group%2Fsubgroup%2Fproject</span><br></pre></td></tr></table></figure>
 <p>bash 中可用 <code>jq</code> 编码：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">ENCODED_PATH=$(jq -nr --arg v <span class="string">&quot;<span class="variable">$PROJECT_PATH</span>&quot;</span> <span class="string">&#x27;$v|@uri&#x27;</span>)</span><br><span class="line"></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects/<span class="variable">$&#123;ENCODED_PATH&#125;</span>&quot;</span> | jq .</span><br></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">ENCODED_PATH=$(jq -nr --arg v <span class="string">&quot;<span class="variable">$PROJECT_PATH</span>&quot;</span> <span class="string">&#x27;$v|@uri|gsub(&quot;\\.&quot;; &quot;%2E&quot;)&#x27;</span>)</span><br><span class="line"></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects/<span class="variable">$&#123;ENCODED_PATH&#125;</span>&quot;</span> | jq .</span><br></pre></td></tr></table></figure>
+<blockquote>
+<p><code>jq</code> 的 <code>@uri</code> 只按 RFC 3986 编码保留字符，<strong>不会编码 <code>.</code></strong>。GitLab（Rails）会把路径末段的 <code>.xxx</code> 当成响应格式，例如 <code>ns/foo_1.1_bar</code> 会被解析成 <code>id=ns/foo_1</code> + <code>format=1_bar</code>，返回 302/HTML。因此这里额外把 <code>.</code> 替换成 <code>%2E</code>；<code>%2E</code> 在正常路径参数中与 <code>.</code> 等价。</p>
+</blockquote>
 <h3 id="分页（基本相同）">分页（基本相同）</h3>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># v4 示例：第 1 页，每页 100 条</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects?per_page=100&amp;page=1&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># v3 示例（仅旧实例）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/projects?per_page=100&amp;page=1&quot;</span></span><br></pre></td></tr></table></figure>
 <blockquote>
@@ -1457,18 +1463,24 @@ if (!window.__postViewReady) {
 </tr>
 <tr>
 <td>简化字段</td>
-<td style="text-align:left"><code>simple=true</code></td>
-<td style="text-align:left"><code>simple=true</code></td>
+<td style="text-align:left"><code>simple=true</code>（部分旧版会裁掉 namespace）</td>
+<td style="text-align:left"><code>simple=true</code>（旧版 v4 同样可能裁掉 namespace）</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
 <p><strong>v3 兼容提示（迁移场景常见）</strong>：部分旧版 GitLab 在 <code>GET /api/v3/projects</code> 下可能只返回“对当前 token 用户可见/有关联”的项目集合，即便该用户在 Web UI 中是管理员，也可能出现“拿不到未授权项目”的情况。<br>
-这时可改用 <code>GET /api/v3/projects/all</code> 拉取更完整的实例项目列表（脚本迁移步骤 1 即属于此类场景）。</p>
+这时可改用 <code>GET /api/v3/projects/all</code> 拉取更完整的实例项目列表（<strong>仅管理员 Token 可用</strong>；脚本迁移步骤 1 即属于此类场景）。</p>
+<p><strong><code>/projects/all</code> 仅在 8.17 及更早的 v3 中存在</strong>：GitLab 9.0 起该端点已移除，此时 v3 的 <code>GET /projects</code> 对管理员会返回全部可见项目，直接用它即可。</p>
 <ul class="lvl-1">
-<li class="lvl-2"><strong>不带 <code>all</code></strong>：更偏向“当前用户可见/相关”的项目集合（不同旧版本行为可能不完全一致）。</li>
-<li class="lvl-2"><strong>带 <code>all</code>（<code>/projects/all</code>）</strong>：更偏向“实例范围的项目集合”（更适合迁移时生成全量 <code>repos.txt</code>）。</li>
+<li class="lvl-2">
+<p><strong>不带 <code>all</code></strong>：更偏向“当前用户可见/相关”的项目集合（不同旧版本行为可能不完全一致）。</p>
+</li>
+<li class="lvl-2">
+<p><strong>带 <code>all</code>（<code>/projects/all</code>）</strong>：实例范围的项目集合（仅管理员；更适合迁移时生成全量 <code>repos.txt</code>）。</p>
+</li>
 </ul>
+<p><strong><code>simple=true</code> 的坑</strong>：<code>simple</code> 会裁剪返回字段。v3 从 8.10 起、v4 早期（如 9.x/10.x）的 <code>simple=true</code> 只返回 id/url/name/path，<strong>不返回 <code>namespace</code></strong>，因此无法再用 <code>namespace.kind</code> / <code>owner_id</code> 判断项目类型；8.9 及更早的 v3 会直接忽略该参数，较新的 v4 才会在 <code>simple</code> 结果里保留 <code>namespace</code>。需要判断 namespace 类型时不要带 <code>simple=true</code>（或先用一条数据确认该实例是否忽略该参数）。</p>
 </blockquote>
 <p><strong>namespace 类型识别差异（重要）</strong>：</p>
 <table>
@@ -1482,7 +1494,7 @@ if (!window.__postViewReady) {
 <tbody>
 <tr>
 <td style="text-align:left"><code>namespace.kind</code></td>
-<td style="text-align:left">通常<strong>不存在</strong></td>
+<td style="text-align:left">8.16 之前的版本不返回</td>
 <td style="text-align:left">存在：<code>group</code> / <code>user</code></td>
 </tr>
 <tr>
@@ -1494,7 +1506,7 @@ if (!window.__postViewReady) {
 </table>
 <p>本仓库步骤 1 的逻辑：</p>
 <figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 伪代码</span></span><br><span class="line"><span class="keyword">if</span> namespace.kind</span><br><span class="line">  kind = namespace.kind</span><br><span class="line"><span class="keyword">elsif</span> namespace.owner_id == null</span><br><span class="line">  kind = <span class="string">&quot;group&quot;</span></span><br><span class="line"><span class="keyword">else</span></span><br><span class="line">  kind = <span class="string">&quot;user&quot;</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># v4：拉取项目列表（simple 减少字段体积）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects?per_page=100&amp;page=1&amp;simple=true&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：拉取项目列表（部分旧版本可能会缺少未授权项目）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/projects?per_page=100&amp;page=1&amp;simple=true&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：拉取“全量”项目列表（迁移场景更推荐，用于避免遗漏项目）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/projects/all?per_page=100&amp;page=1&amp;simple=true&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：只看 namespace.kind / owner_id（便于区分 group/user 项目）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects?per_page=100&amp;page=1&amp;simple=true&quot;</span> \</span><br><span class="line">  | jq <span class="string">&#x27;.[] | &#123;path, namespace: &#123;path: .namespace.path, kind: .namespace.kind, owner_id: .namespace.owner_id&#125;&#125;&#x27;</span></span><br></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># v4：拉取项目列表（不要带 simple，需保留 namespace 字段）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects?per_page=100&amp;page=1&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：拉取项目列表（部分旧版本可能会缺少未授权项目）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/projects?per_page=100&amp;page=1&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：拉取“全量”项目列表（仅管理员；仅 8.17 及更早版本有，9.0 起该端点已移除）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/projects/all?per_page=100&amp;page=1&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：只看 namespace.kind / owner_id（便于区分 group/user 项目）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects?per_page=100&amp;page=1&quot;</span> \</span><br><span class="line">  | jq <span class="string">&#x27;.[] | &#123;path, namespace: &#123;path: .namespace.path, kind: .namespace.kind, owner_id: .namespace.owner_id&#125;&#125;&#x27;</span></span><br></pre></td></tr></table></figure>
 <h3 id="3）获取单个项目">3）获取单个项目</h3>
 <table>
 <thead>
@@ -1517,7 +1529,7 @@ if (!window.__postViewReady) {
 </tr>
 </tbody>
 </table>
-<p>v4 返回的 <code>namespace</code> 信息更完整（含 <code>kind</code>），便于区分 Group 项目与个人项目。</p>
+<p>v4 返回的 <code>namespace</code> 信息更完整（含 <code>kind</code>）；v3 从 8.16 起项目响应里的 <code>namespace</code> 也含 <code>kind</code>，更早版本没有。</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># v4：按编码路径获取 group 项目</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects/<span class="variable">$&#123;ENCODED_PATH&#125;</span>&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：按编码路径获取个人项目</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects/<span class="variable">$&#123;ENCODED_USER_PATH&#125;</span>&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：按 numeric id 获取（id 从列表接口中获得）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects/123&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：按编码路径获取项目</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/projects/<span class="variable">$&#123;ENCODED_PATH&#125;</span>&quot;</span> | jq .</span><br></pre></td></tr></table></figure>
 <h3 id="4）Group-管理">4）Group 管理</h3>
 <table>
@@ -1574,7 +1586,7 @@ if (!window.__postViewReady) {
 <p>创建参数（本仓库使用）：</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">name=&lt;project&gt;&amp;namespace_id=&lt;namespace_id&gt;</span><br></pre></td></tr></table></figure>
 <blockquote>
-<p>v4 通过 <code>namespace_id</code> 明确指定项目归属（Group 或用户个人命名空间），是本仓库创建个人项目的关键。</p>
+<p>创建项目时通过 <code>namespace_id</code> 明确指定归属（v3/v4 都支持；本仓库在目标 v4 实例上用它创建 Group 项目和个人项目）。</p>
 </blockquote>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># v4：检查项目是否存在（200=存在，404=不存在）</span></span><br><span class="line">curl -s -o /dev/null -w <span class="string">&quot;%&#123;http_code&#125;\n&quot;</span> \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects/<span class="variable">$&#123;ENCODED_PATH&#125;</span>&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：在 Group 下创建 Project</span></span><br><span class="line"><span class="comment"># 1) 获取 Group 的 namespace_id</span></span><br><span class="line">NAMESPACE_ID=$(curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/groups/<span class="variable">$GROUP</span>&quot;</span> | jq -r <span class="string">&#x27;.id&#x27;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2) 创建项目</span></span><br><span class="line">curl -s --request POST \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  --data <span class="string">&quot;name=<span class="variable">$PROJECT</span>&amp;namespace_id=<span class="variable">$NAMESPACE_ID</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：在用户个人命名空间下创建 Project</span></span><br><span class="line">USER_NAMESPACE_ID=$(curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/namespaces?search=<span class="variable">$USERNAME</span>&quot;</span> \</span><br><span class="line">  | jq -r --arg u <span class="string">&quot;<span class="variable">$USERNAME</span>&quot;</span> <span class="string">&#x27;[.[] | select(.path == $u and .kind == &quot;user&quot;) | .id] | first&#x27;</span>)</span><br><span class="line"></span><br><span class="line">curl -s --request POST \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  --data <span class="string">&quot;name=wifitest&amp;namespace_id=<span class="variable">$USER_NAMESPACE_ID</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：检查项目是否存在</span></span><br><span class="line">curl -s -o /dev/null -w <span class="string">&quot;%&#123;http_code&#125;\n&quot;</span> \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/projects/<span class="variable">$&#123;ENCODED_PATH&#125;</span>&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：创建 Project</span></span><br><span class="line">curl -s --request POST \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  --data <span class="string">&quot;name=<span class="variable">$PROJECT</span>&amp;namespace_id=<span class="variable">$NAMESPACE_ID</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/projects&quot;</span> | jq .</span><br></pre></td></tr></table></figure>
 <h3 id="6）用户管理">6）用户管理</h3>
@@ -1589,7 +1601,7 @@ if (!window.__postViewReady) {
 <tbody>
 <tr>
 <td style="text-align:left">按 username 查找</td>
-<td style="text-align:left"><code>GET /api/v3/users?username=&lt;name&gt;</code></td>
+<td style="text-align:left"><code>GET /api/v3/users?username=&lt;name&gt;</code>（8.4 之前不支持，见下）</td>
 <td style="text-align:left"><code>GET /api/v4/users?username=&lt;name&gt;</code></td>
 </tr>
 <tr>
@@ -1609,6 +1621,9 @@ if (!window.__postViewReady) {
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>v3 的 <code>?username=</code> 不可靠</strong>：GitLab 8.4 之前的 v3 不支持该参数，会把它忽略并直接返回用户列表第一页。此时应按「<code>?username=</code> → <code>?search=</code> → 分页扫描并精确匹配 <code>username</code>」三级兜底，本仓库 <code>lookup_user_id_by_username</code> 即按此实现。</p>
+</blockquote>
 <p>创建用户时本仓库使用的 v4 参数：</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">email=...&amp;username=...&amp;name=...&amp;reset_password=true&amp;skip_confirmation=true</span><br></pre></td></tr></table></figure>
 <table>
@@ -1623,19 +1638,25 @@ if (!window.__postViewReady) {
 <tbody>
 <tr>
 <td style="text-align:left"><code>skip_confirmation</code></td>
-<td style="text-align:left">可能不支持或行为不同</td>
+<td style="text-align:left">9.1+ 支持（更早版本用 <code>confirm=false</code>）</td>
 <td>支持</td>
 <td style="text-align:left">跳过邮箱确认，便于批量迁移</td>
 </tr>
 <tr>
+<td style="text-align:left"><code>confirm</code></td>
+<td style="text-align:left">9.0 及更早版本支持（传 <code>false</code> 跳过确认）</td>
+<td>—</td>
+<td style="text-align:left">旧版 v3 跳过邮箱确认的参数</td>
+</tr>
+<tr>
 <td style="text-align:left"><code>reset_password</code></td>
-<td style="text-align:left">视版本而定</td>
+<td style="text-align:left">9.0+ 支持</td>
 <td>支持</td>
 <td style="text-align:left">发送密码重置邮件</td>
 </tr>
 </tbody>
 </table>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># v4：按 username 查找用户</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/users?username=<span class="variable">$USERNAME</span>&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：按 email 搜索用户</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/users?search=han@example.com&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：获取用户详情</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/users/<span class="variable">$USER_ID</span>&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：创建用户</span></span><br><span class="line">curl -s --request POST \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  --data <span class="string">&quot;email=han@example.com&amp;username=<span class="variable">$USERNAME</span>&amp;name=Han%20Qunfeng&amp;reset_password=true&amp;skip_confirmation=true&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/users&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：按 username 查找用户</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/users?username=<span class="variable">$USERNAME</span>&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：获取用户详情</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/users/<span class="variable">$USER_ID</span>&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：创建用户（参数因旧版本而异，仅供参考）</span></span><br><span class="line">curl -s --request POST \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  --data <span class="string">&quot;email=han@example.com&amp;username=<span class="variable">$USERNAME</span>&amp;name=Han%20Qunfeng&amp;password=TempPass123&amp;confirmed_at=<span class="subst">$(date -u +%Y-%m-%dT%H:%M:%SZ)</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/users&quot;</span> | jq .</span><br></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># v4：按 username 查找用户</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/users?username=<span class="variable">$USERNAME</span>&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：按 email 搜索用户</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/users?search=han@example.com&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：获取用户详情</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/users/<span class="variable">$USER_ID</span>&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：创建用户</span></span><br><span class="line">curl -s --request POST \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  --data <span class="string">&quot;email=han@example.com&amp;username=<span class="variable">$USERNAME</span>&amp;name=Han%20Qunfeng&amp;reset_password=true&amp;skip_confirmation=true&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/users&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：按 username 查找用户（8.4 之前会忽略该参数；建议改用 ?search= 并精确匹配）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/users?username=<span class="variable">$USERNAME</span>&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：获取用户详情</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/users/<span class="variable">$USER_ID</span>&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：创建用户（7.x–9.0 用 confirm=false 跳过确认；9.1+ 改用 skip_confirmation=true）</span></span><br><span class="line">curl -s --request POST \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  --data <span class="string">&quot;email=han@example.com&amp;username=<span class="variable">$USERNAME</span>&amp;name=Han%20Qunfeng&amp;password=TempPass123&amp;confirm=false&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/users&quot;</span> | jq .</span><br></pre></td></tr></table></figure>
 <h3 id="7）成员（Members）——差异最大">7）成员（Members）——差异最大</h3>
 <table>
 <thead>
@@ -1687,7 +1708,7 @@ if (!window.__postViewReady) {
 </tr>
 <tr>
 <td style="text-align:left">个人项目 members 为空</td>
-<td style="text-align:left">正常；权限在 <strong>owner</strong> 上，需从 <code>project.owner</code> / <code>namespace.owner_id</code> 收集</td>
+<td style="text-align:left">可能为空（部分旧版会把 owner 直接列为成员）；为空时从 <code>project.owner</code> / <code>namespace.owner_id</code> 收集</td>
 <td style="text-align:left">同样可能为空；也可用 owner 信息补充</td>
 </tr>
 </tbody>
@@ -1703,7 +1724,7 @@ if (!window.__postViewReady) {
 </ul>
 <p>access_level 常用值：<code>10=Guest</code>，<code>20=Reporter</code>，<code>30=Developer</code>，<code>40=Maintainer</code>，<code>50=Owner</code></p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># --- Group 成员 ---</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：Group 直接成员</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/groups/<span class="variable">$GROUP</span>/members?per_page=100&amp;page=1&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：Group 全部成员（含继承，v4 独有）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/groups/<span class="variable">$GROUP</span>/members/all?per_page=100&amp;page=1&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：Group 成员（无 members/all）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/groups/<span class="variable">$GROUP</span>/members?per_page=100&amp;page=1&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># --- Project 成员 ---</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：Project 直接成员</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects/<span class="variable">$&#123;ENCODED_PATH&#125;</span>/members?per_page=100&amp;page=1&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：Project 全部成员（含 Group 继承，v4 独有）</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects/<span class="variable">$&#123;ENCODED_PATH&#125;</span>/members/all?per_page=100&amp;page=1&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v3：Project 成员</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/projects/<span class="variable">$&#123;ENCODED_PATH&#125;</span>/members?per_page=100&amp;page=1&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># --- 添加 / 更新成员 ---</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：向 Group 添加成员</span></span><br><span class="line">curl -s --request POST \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  --data <span class="string">&quot;user_id=<span class="variable">$USER_ID</span>&amp;access_level=30&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/groups/<span class="variable">$GROUP</span>/members&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：向 Project 添加成员</span></span><br><span class="line">curl -s --request POST \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  --data <span class="string">&quot;user_id=<span class="variable">$USER_ID</span>&amp;access_level=40&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects/<span class="variable">$&#123;ENCODED_PATH&#125;</span>/members&quot;</span> | jq .</span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：提升已有成员权限</span></span><br><span class="line">curl -s --request PUT \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  --data <span class="string">&quot;access_level=40&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects/<span class="variable">$&#123;ENCODED_PATH&#125;</span>/members/<span class="variable">$USER_ID</span>&quot;</span> | jq .</span><br></pre></td></tr></table></figure>
-<h3 id="8）Namespaces（v4-独有，迁移关键）">8）Namespaces（v4 独有，迁移关键）</h3>
+<h3 id="8）Namespaces（迁移关键）">8）Namespaces（迁移关键）</h3>
 <table>
 <thead>
 <tr>
@@ -1715,27 +1736,33 @@ if (!window.__postViewReady) {
 <tbody>
 <tr>
 <td>端点</td>
-<td><strong>无独立 Namespaces API</strong></td>
+<td><code>GET /api/v3/namespaces</code></td>
 <td style="text-align:left"><code>GET /api/v4/namespaces</code></td>
 </tr>
 <tr>
 <td>搜索</td>
-<td>—</td>
+<td><code>?search=&lt;username&gt;</code></td>
 <td style="text-align:left"><code>?search=&lt;username&gt;</code></td>
 </tr>
 <tr>
 <td>返回 <code>kind</code></td>
-<td>—</td>
+<td><code>group</code> / <code>user</code>（7.12 前仅管理员可调用）</td>
 <td style="text-align:left"><code>group</code> / <code>user</code></td>
 </tr>
 </tbody>
 </table>
-<p>本仓库用 v4 <code>/namespaces</code> 解析用户个人 <code>namespace_id</code>，以便在个人命名空间下创建项目：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># v4：搜索用户个人命名空间</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/namespaces?search=<span class="variable">$USERNAME</span>&quot;</span> \</span><br><span class="line">  | jq --arg u <span class="string">&quot;<span class="variable">$USERNAME</span>&quot;</span> <span class="string">&#x27;[.[] | select(.path == $u and .kind == &quot;user&quot;)]&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：回退方案——从用户详情获取 namespace_id</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/users?username=<span class="variable">$USERNAME</span>&quot;</span> \</span><br><span class="line">  | jq <span class="string">&#x27;.[0] | &#123;id, username, namespace_id&#125;&#x27;</span></span><br></pre></td></tr></table></figure>
-<p>回退方案：<code>GET /api/v4/users/:id</code> 读取 <code>namespace_id</code> 字段。</p>
+<p>本仓库用 <code>/namespaces</code> 解析用户个人 <code>namespace_id</code>，以便在个人命名空间下创建项目（目标实例为 v4；v3 实例同样可用）：</p>
+<blockquote>
+<p>注意：8.16 之前的项目响应里 <code>namespace</code> 对象没有 <code>kind</code>（个人项目可看 <code>namespace.owner_id</code>），但 <code>/namespaces</code> 接口本身一直会返回 <code>kind</code>（7.12 之前仅管理员可调用）。</p>
+</blockquote>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># v4：搜索用户个人命名空间</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/namespaces?search=<span class="variable">$USERNAME</span>&quot;</span> \</span><br><span class="line">  | jq --arg u <span class="string">&quot;<span class="variable">$USERNAME</span>&quot;</span> <span class="string">&#x27;[.[] | select(.path == $u and .kind == &quot;user&quot;)]&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># v4：回退方案——从用户详情获取 namespace_id</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/users?username=<span class="variable">$USERNAME</span>&quot;</span> \</span><br><span class="line">  | jq --arg u <span class="string">&quot;<span class="variable">$USERNAME</span>&quot;</span> <span class="string">&#x27;[.[] | select(.username == $u)] | first | &#123;id, username, namespace_id&#125;&#x27;</span></span><br></pre></td></tr></table></figure>
+<p>回退方案：<code>GET /api/v4/users/:id</code> 读取 <code>namespace_id</code> 字段（该字段仅在<strong>管理员</strong>响应中返回）。</p>
+<blockquote>
+<p><code>namespace_id</code> 只有管理员响应才有；且该接口返回的是数组，若改用 <code>?search=</code>（或在不支持 <code>?username=</code> 的旧实例上），需先按 <code>username</code> 精确匹配再取值，不要直接取 <code>.[0]</code>。</p>
+</blockquote>
 <hr>
-<h2 id="v4-独有能力概览">v4 独有能力概览</h2>
-<p>除上述迁移相关差异外，v4 相对 v3 还引入/完善了大量能力。以下按类别列举，并给出 <strong>v4 完整 curl 示例</strong>（v3 均不可用或极不完整）。</p>
+<h2 id="v4-新增与完善的能力概览">v4 新增与完善的能力概览</h2>
+<p>除上述迁移相关差异外，v4 相对 v3 还引入/完善了大量能力。以下按类别列举，并给出 <strong>v4 完整 curl 示例</strong>（v3 时代部分能力已存在，这里只列 v4 新增或明显完善的项）。</p>
 <h3 id="REST-API-设计与一致性">REST API 设计与一致性</h3>
 <ul class="lvl-0">
 <li class="lvl-2">
@@ -1745,10 +1772,10 @@ if (!window.__postViewReady) {
 <p>更统一的错误响应格式（<code>message</code> / <code>error</code> 字段）</p>
 </li>
 <li class="lvl-2">
-<p>更完善的分页头（<code>X-Total</code>、<code>X-Total-Pages</code>、<code>X-Page</code> 等，视端点而定）</p>
+<p>分页头（<code>X-Total</code>、<code>X-Total-Pages</code>、<code>X-Page</code> 等；v3 也有，视端点而定）</p>
 </li>
 <li class="lvl-2">
-<p>支持用 <strong>numeric id</strong> 或 <strong>URL 编码 path</strong> 访问多数资源</p>
+<p>支持用 <strong>numeric id</strong> 或 <strong>URL 编码 path</strong> 访问多数资源（v3 同样支持）</p>
 </li>
 </ul>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 查看分页响应头</span></span><br><span class="line">curl -s -D - -o /dev/null \</span><br><span class="line">  --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/projects?per_page=10&amp;page=1&quot;</span> \</span><br><span class="line">  | grep -i <span class="string">&#x27;^X-&#x27;</span></span><br></pre></td></tr></table></figure>
@@ -1768,7 +1795,7 @@ if (!window.__postViewReady) {
 <h3 id="命名空间与组织结构">命名空间与组织结构</h3>
 <ul class="lvl-0">
 <li class="lvl-2">
-<p><code>/namespaces</code> API：统一查询 Group 与用户命名空间（见上文 <a href="#8namespacesv4-%E7%8B%AC%E6%9C%89%E8%BF%81%E7%A7%BB%E5%85%B3%E9%94%AE">8）Namespaces</a>）</p>
+<p><code>/namespaces</code> API：统一查询 Group 与用户命名空间（v3 也有；见上文 <a href="#8namespaces%E8%BF%81%E7%A7%BB%E5%85%B3%E9%94%AE">8）Namespaces</a>）</p>
 </li>
 <li class="lvl-2">
 <p><code>namespace.kind</code> 字段：明确区分 <code>group</code> / <code>user</code></p>
@@ -1781,7 +1808,7 @@ if (!window.__postViewReady) {
 <h3 id="CI-CD-与-DevOps">CI/CD 与 DevOps</h3>
 <ul class="lvl-0">
 <li class="lvl-2">
-<p>Pipeline / Job / Artifact / Runner 等现代 CI API</p>
+<p>Pipeline / Job / Artifact / Runner 等 CI API（v3 已有基础版本，v4 更完整）</p>
 </li>
 <li class="lvl-2">
 <p>环境（Environments）、部署（Deployments）</p>
@@ -1813,10 +1840,10 @@ if (!window.__postViewReady) {
 <h3 id="集成与自动化">集成与自动化</h3>
 <ul class="lvl-0">
 <li class="lvl-2">
-<p>Webhook 管理更完善</p>
+<p>Webhook 管理更完善（v3 已有 Project Hooks）</p>
 </li>
 <li class="lvl-2">
-<p>Deploy Tokens / Deploy Keys</p>
+<p>Deploy Tokens（v4 新增）/ Deploy Keys（v3 已有）</p>
 </li>
 <li class="lvl-2">
 <p>Project Access Tokens / Group Access Tokens</p>
@@ -1832,10 +1859,10 @@ if (!window.__postViewReady) {
 <p><strong>GraphQL API</strong>（<code>/api/graphql</code>）：v4 时代主推的查询方式，适合复杂聚合查询</p>
 </li>
 <li class="lvl-2">
-<p>Issue/MR 高级操作（时间跟踪、评审规则、审批规则等）</p>
+<p>Issue/MR 高级操作（时间跟踪、评审规则、审批规则等，v4 新增）</p>
 </li>
 <li class="lvl-2">
-<p>Wiki、Snippets、Milestones、Labels 等资源的完整 CRUD</p>
+<p>Wiki、Snippets、Milestones、Labels 等资源（v3 已有 CRUD，v4 继续完善）</p>
 </li>
 <li class="lvl-2">
 <p>审计事件（Audit Events，EE）</p>
@@ -1857,6 +1884,9 @@ if (!window.__postViewReady) {
 <p><strong>路径未 URL 编码</strong>（<code>group/project</code> 须写成 <code>group%2Fproject</code>）</p>
 </li>
 <li class="lvl-3">
+<p><strong>路径末段含 <code>.xxx</code></strong>：Rails 会把最后一段的点号当成响应格式（<code>ns/foo_1.1_bar</code> → <code>id=ns/foo_1</code> + <code>format=1_bar</code>），需把 <code>.</code> 编码为 <code>%2E</code></p>
+</li>
+<li class="lvl-3">
 <p><strong>API 版本与实例不匹配</strong>（如对 11.0+ 实例访问 v3）</p>
 </li>
 <li class="lvl-3">
@@ -1869,7 +1899,7 @@ if (!window.__postViewReady) {
 <p><code>/projects/:id/members</code> 只返回<strong>直接成员</strong>，不含 Group 继承</p>
 </li>
 <li class="lvl-2">
-<p>个人项目 <code>members</code> 常为 <code>[]</code>，需从 <code>owner</code> / <code>namespace.owner_id</code> 收集</p>
+<p>个人项目 <code>members</code> 可能为 <code>[]</code>（部分旧版会把 owner 列为成员），为空时需从 <code>owner</code> / <code>namespace.owner_id</code> 收集</p>
 </li>
 <li class="lvl-2">
 <p>v3 无 <code>members/all</code>，需单独拉 Group members</p>
@@ -1879,6 +1909,9 @@ if (!window.__postViewReady) {
 <p>GitLab 的 <strong>username 与 Group 顶级 path 共享命名空间</strong>。若误将个人 namespace 建成了 Group（如 Group <code>hanqunfeng</code>），则无法创建同名用户。需在 Admin 删除误建 Group 后重试。</p>
 <h3 id="如何判断该用哪个版本">如何判断该用哪个版本</h3>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v4/version&quot;</span> | jq .   <span class="comment"># 有 JSON → v4</span></span><br><span class="line">curl -s --header <span class="string">&quot;PRIVATE-TOKEN: <span class="variable">$TOKEN</span>&quot;</span> <span class="string">&quot;<span class="variable">$GITLAB</span>/api/v3/version&quot;</span> | jq .   <span class="comment"># 有 JSON → v3（仅旧实例）</span></span><br></pre></td></tr></table></figure>
+<blockquote>
+<p>若两个接口都返回 302/HTML（GitLab &lt; 8.13 没有 <code>/version</code>），改用 <code>GET /api/v3/projects?per_page=1</code> / <code>GET /api/v4/projects?per_page=1</code> 探测；两者都可用时优先 v4。</p>
+</blockquote>
 <hr>
 <h2 id="参考链接">参考链接</h2>
 <ul class="lvl-0">
@@ -2039,7 +2072,7 @@ if (!window.__postViewReady) {
       <i class="fa fa-coffee"></i>
     </span>
       <span>站点阅读时长 &asymp;</span>
-    <span title="站点阅读时长">65:54</span>
+    <span title="站点阅读时长">66:11</span>
   </span>
 </div>
 <div class="busuanzi-count">
