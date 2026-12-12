@@ -22,15 +22,15 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"blog.hanqunfeng.com","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"base16/atelier-seaside-light","dark":"tomorrow-night-bright"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"default"},"fold":{"enable":true,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="摘要  本文介绍在 RHEL &#x2F; CentOS &#x2F; Rocky Linux &#x2F; AlmaLinux &#x2F; Amazon Linux 等使用 dnf 的 RPM 系系统上安装 GitLab，覆盖 社区版（CE）、企业版（EE） 与 极狐 GitLab（JH） 三种发行版，包括版本选择、软件源配置、首次登录、服务状态检查与常见问题处理。">
+    <meta name="description" content="摘要  本文介绍在 RHEL &#x2F; CentOS &#x2F; Rocky Linux &#x2F; AlmaLinux &#x2F; Amazon Linux 等使用 dnf 的 RPM 系系统上安装 GitLab，覆盖 社区版（CE）、企业版（EE） 与 极狐 GitLab（JH） 三种发行版，包括版本选择、软件源配置、首次登录、开机自启动、服务状态检查与常见问题处理。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="GitLab 安装指南：CE、EE 与极狐（RPM 系）">
 <meta property="og:url" content="https://blog.hanqunfeng.com/2026/12/09/gitlab-install-rpm/index.html">
 <meta property="og:site_name" content="飘逸峰的博客">
-<meta property="og:description" content="摘要  本文介绍在 RHEL &#x2F; CentOS &#x2F; Rocky Linux &#x2F; AlmaLinux &#x2F; Amazon Linux 等使用 dnf 的 RPM 系系统上安装 GitLab，覆盖 社区版（CE）、企业版（EE） 与 极狐 GitLab（JH） 三种发行版，包括版本选择、软件源配置、首次登录、服务状态检查与常见问题处理。">
+<meta property="og:description" content="摘要  本文介绍在 RHEL &#x2F; CentOS &#x2F; Rocky Linux &#x2F; AlmaLinux &#x2F; Amazon Linux 等使用 dnf 的 RPM 系系统上安装 GitLab，覆盖 社区版（CE）、企业版（EE） 与 极狐 GitLab（JH） 三种发行版，包括版本选择、软件源配置、首次登录、开机自启动、服务状态检查与常见问题处理。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-09T13:30:05.000Z">
-<meta property="article:modified_time" content="2026-12-10T08:17:35.162Z">
+<meta property="article:modified_time" content="2026-12-12T07:55:21.300Z">
 <meta property="article:author" content="飘逸峰">
 <meta property="article:tag" content="git">
 <meta property="article:tag" content="gitlab">
@@ -973,7 +973,7 @@ i.ban {
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%91%98%E8%A6%81"><span class="nav-number">1.</span> <span class="nav-text">摘要</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81CE%E3%80%81EE-%E4%B8%8E%E6%9E%81%E7%8B%90%E7%9A%84%E5%8C%BA%E5%88%AB%E4%B8%8E%E8%81%94%E7%B3%BB"><span class="nav-number">2.</span> <span class="nav-text">一、CE、EE 与极狐的区别与联系</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E7%8E%AF%E5%A2%83%E8%A6%81%E6%B1%82"><span class="nav-number">3.</span> <span class="nav-text">二、环境要求</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%AE%89%E8%A3%85%E5%89%8D%E5%87%86%E5%A4%87"><span class="nav-number">4.</span> <span class="nav-text">三、安装前准备</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E7%A1%AE%E5%AE%9A%E8%AE%BF%E9%97%AE%E5%9C%B0%E5%9D%80"><span class="nav-number">4.1.</span> <span class="nav-text">3.1 确定访问地址</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E5%BC%80%E6%94%BE%E9%98%B2%E7%81%AB%E5%A2%99%E7%AB%AF%E5%8F%A3"><span class="nav-number">4.2.</span> <span class="nav-text">3.2 开放防火墙端口</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E5%AE%89%E8%A3%85%E4%BE%9D%E8%B5%96"><span class="nav-number">4.3.</span> <span class="nav-text">3.3 安装依赖</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%AE%89%E8%A3%85%E6%AD%A5%E9%AA%A4"><span class="nav-number">5.</span> <span class="nav-text">四、安装步骤</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-%E6%96%B9%E5%BC%8F%E4%B8%80%EF%BC%9AGitLab-CE%EF%BC%88%E7%A4%BE%E5%8C%BA%E7%89%88%EF%BC%89"><span class="nav-number">5.1.</span> <span class="nav-text">4.1 方式一：GitLab CE（社区版）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-%E6%96%B9%E5%BC%8F%E4%BA%8C%EF%BC%9AGitLab-EE%EF%BC%88%E4%BC%81%E4%B8%9A%E7%89%88%EF%BC%89"><span class="nav-number">5.2.</span> <span class="nav-text">4.2 方式二：GitLab EE（企业版）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-%E6%96%B9%E5%BC%8F%E4%B8%89%EF%BC%9A%E6%9E%81%E7%8B%90-GitLab-JH%EF%BC%88%E5%9B%BD%E5%86%85%E7%94%A8%E6%88%B7%EF%BC%89"><span class="nav-number">5.3.</span> <span class="nav-text">4.3 方式三：极狐 GitLab JH（国内用户）</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#4-3-1-%E6%B7%BB%E5%8A%A0%E6%9E%81%E7%8B%90%E8%BD%AF%E4%BB%B6%E6%BA%90"><span class="nav-number">5.3.1.</span> <span class="nav-text">4.3.1 添加极狐软件源</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-3-2-%E5%AE%89%E8%A3%85%E6%9E%81%E7%8B%90-GitLab"><span class="nav-number">5.3.2.</span> <span class="nav-text">4.3.2 安装极狐 GitLab</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-%E5%A4%87%E7%94%A8%EF%BC%9A%E7%9B%B4%E6%8E%A5%E5%AE%89%E8%A3%85-RPM-%E5%8C%85"><span class="nav-number">5.4.</span> <span class="nav-text">4.4 备用：直接安装 RPM 包</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%814-GB-%E5%86%85%E5%AD%98%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="nav-number">6.</span> <span class="nav-text">五、4 GB 内存环境配置</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E9%A6%96%E6%AC%A1%E7%99%BB%E5%BD%95"><span class="nav-number">7.</span> <span class="nav-text">六、首次登录</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%B8%B8%E7%94%A8%E7%AE%A1%E7%90%86%E5%91%BD%E4%BB%A4"><span class="nav-number">8.</span> <span class="nav-text">七、常用管理命令</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E6%9C%8D%E5%8A%A1%E7%8A%B6%E6%80%81%E4%B8%8E%E7%BB%84%E4%BB%B6%E8%AF%B4%E6%98%8E"><span class="nav-number">9.</span> <span class="nav-text">八、服务状态与组件说明</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E4%BF%AE%E6%94%B9%E8%AE%BF%E9%97%AE%E5%9C%B0%E5%9D%80"><span class="nav-number">10.</span> <span class="nav-text">九、修改访问地址</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E3%80%81%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="nav-number">11.</span> <span class="nav-text">十、常见问题</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#10-1-%E5%AE%89%E8%A3%85%E5%90%8E%E6%97%A0%E6%B3%95%E8%AE%BF%E9%97%AE-Web-%E9%A1%B5%E9%9D%A2"><span class="nav-number">11.1.</span> <span class="nav-text">10.1 安装后无法访问 Web 页面</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-2-%E5%BF%98%E8%AE%B0-root-%E5%AF%86%E7%A0%81"><span class="nav-number">11.2.</span> <span class="nav-text">10.2 忘记 root 密码</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-3-initial-root-password-%E6%96%87%E4%BB%B6%E4%B8%8D%E5%AD%98%E5%9C%A8"><span class="nav-number">11.3.</span> <span class="nav-text">10.3 initial_root_password 文件不存在</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-4-SELinux-%E5%AF%BC%E8%87%B4%E5%BC%82%E5%B8%B8"><span class="nav-number">11.4.</span> <span class="nav-text">10.4 SELinux 导致异常</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E9%93%BE%E6%8E%A5"><span class="nav-number">12.</span> <span class="nav-text">参考链接</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%91%98%E8%A6%81"><span class="nav-number">1.</span> <span class="nav-text">摘要</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81CE%E3%80%81EE-%E4%B8%8E%E6%9E%81%E7%8B%90%E7%9A%84%E5%8C%BA%E5%88%AB%E4%B8%8E%E8%81%94%E7%B3%BB"><span class="nav-number">2.</span> <span class="nav-text">一、CE、EE 与极狐的区别与联系</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E7%8E%AF%E5%A2%83%E8%A6%81%E6%B1%82"><span class="nav-number">3.</span> <span class="nav-text">二、环境要求</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%AE%89%E8%A3%85%E5%89%8D%E5%87%86%E5%A4%87"><span class="nav-number">4.</span> <span class="nav-text">三、安装前准备</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E7%A1%AE%E5%AE%9A%E8%AE%BF%E9%97%AE%E5%9C%B0%E5%9D%80"><span class="nav-number">4.1.</span> <span class="nav-text">3.1 确定访问地址</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E5%BC%80%E6%94%BE%E9%98%B2%E7%81%AB%E5%A2%99%E7%AB%AF%E5%8F%A3"><span class="nav-number">4.2.</span> <span class="nav-text">3.2 开放防火墙端口</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E5%AE%89%E8%A3%85%E4%BE%9D%E8%B5%96"><span class="nav-number">4.3.</span> <span class="nav-text">3.3 安装依赖</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%AE%89%E8%A3%85%E6%AD%A5%E9%AA%A4"><span class="nav-number">5.</span> <span class="nav-text">四、安装步骤</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-%E6%96%B9%E5%BC%8F%E4%B8%80%EF%BC%9AGitLab-CE%EF%BC%88%E7%A4%BE%E5%8C%BA%E7%89%88%EF%BC%89"><span class="nav-number">5.1.</span> <span class="nav-text">4.1 方式一：GitLab CE（社区版）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-%E6%96%B9%E5%BC%8F%E4%BA%8C%EF%BC%9AGitLab-EE%EF%BC%88%E4%BC%81%E4%B8%9A%E7%89%88%EF%BC%89"><span class="nav-number">5.2.</span> <span class="nav-text">4.2 方式二：GitLab EE（企业版）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-%E6%96%B9%E5%BC%8F%E4%B8%89%EF%BC%9A%E6%9E%81%E7%8B%90-GitLab-JH%EF%BC%88%E5%9B%BD%E5%86%85%E7%94%A8%E6%88%B7%EF%BC%89"><span class="nav-number">5.3.</span> <span class="nav-text">4.3 方式三：极狐 GitLab JH（国内用户）</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#4-3-1-%E6%B7%BB%E5%8A%A0%E6%9E%81%E7%8B%90%E8%BD%AF%E4%BB%B6%E6%BA%90"><span class="nav-number">5.3.1.</span> <span class="nav-text">4.3.1 添加极狐软件源</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-3-2-%E5%AE%89%E8%A3%85%E6%9E%81%E7%8B%90-GitLab"><span class="nav-number">5.3.2.</span> <span class="nav-text">4.3.2 安装极狐 GitLab</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-%E5%A4%87%E7%94%A8%EF%BC%9A%E7%9B%B4%E6%8E%A5%E5%AE%89%E8%A3%85-RPM-%E5%8C%85"><span class="nav-number">5.4.</span> <span class="nav-text">4.4 备用：直接安装 RPM 包</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%814-GB-%E5%86%85%E5%AD%98%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="nav-number">6.</span> <span class="nav-text">五、4 GB 内存环境配置</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E9%A6%96%E6%AC%A1%E7%99%BB%E5%BD%95"><span class="nav-number">7.</span> <span class="nav-text">六、首次登录</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%B8%B8%E7%94%A8%E7%AE%A1%E7%90%86%E5%91%BD%E4%BB%A4"><span class="nav-number">8.</span> <span class="nav-text">七、常用管理命令</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E9%85%8D%E7%BD%AE%E5%BC%80%E6%9C%BA%E8%87%AA%E5%90%AF%E5%8A%A8"><span class="nav-number">9.</span> <span class="nav-text">八、配置开机自启动</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#8-1-gitlab-ctl-stop-%E4%B8%8D%E5%BD%B1%E5%93%8D%E5%BC%80%E6%9C%BA%E8%87%AA%E5%90%AF"><span class="nav-number">9.1.</span> <span class="nav-text">8.1 gitlab-ctl stop 不影响开机自启</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-2-%E9%87%8D%E5%90%AF%E5%90%8E%E9%AA%8C%E8%AF%81"><span class="nav-number">9.2.</span> <span class="nav-text">8.2 重启后验证</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E6%9C%8D%E5%8A%A1%E7%8A%B6%E6%80%81%E4%B8%8E%E7%BB%84%E4%BB%B6%E8%AF%B4%E6%98%8E"><span class="nav-number">10.</span> <span class="nav-text">九、服务状态与组件说明</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E3%80%81%E4%BF%AE%E6%94%B9%E8%AE%BF%E9%97%AE%E5%9C%B0%E5%9D%80"><span class="nav-number">11.</span> <span class="nav-text">十、修改访问地址</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="nav-number">12.</span> <span class="nav-text">十一、常见问题</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#11-1-%E5%AE%89%E8%A3%85%E5%90%8E%E6%97%A0%E6%B3%95%E8%AE%BF%E9%97%AE-Web-%E9%A1%B5%E9%9D%A2"><span class="nav-number">12.1.</span> <span class="nav-text">11.1 安装后无法访问 Web 页面</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#11-2-%E5%BF%98%E8%AE%B0-root-%E5%AF%86%E7%A0%81"><span class="nav-number">12.2.</span> <span class="nav-text">11.2 忘记 root 密码</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#11-3-initial-root-password-%E6%96%87%E4%BB%B6%E4%B8%8D%E5%AD%98%E5%9C%A8"><span class="nav-number">12.3.</span> <span class="nav-text">11.3 initial_root_password 文件不存在</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#11-4-SELinux-%E5%AF%BC%E8%87%B4%E5%BC%82%E5%B8%B8"><span class="nav-number">12.4.</span> <span class="nav-text">11.4 SELinux 导致异常</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E9%93%BE%E6%8E%A5"><span class="nav-number">13.</span> <span class="nav-text">参考链接</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -988,7 +988,7 @@ i.ban {
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">359</span>
+          <span class="site-state-item-count">360</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -1150,7 +1150,7 @@ i.ban {
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-10 16:17:35" itemprop="dateModified" datetime="2026-12-10T16:17:35+08:00">2026-12-10</time>
+      <time title="修改时间：2026-12-12 15:55:21" itemprop="dateModified" datetime="2026-12-12T15:55:21+08:00">2026-12-12</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1266,14 +1266,14 @@ if (!window.__postViewReady) {
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3k</span>
+      <span>3.8k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>11 分钟</span>
+      <span>14 分钟</span>
     </span>
 
         </div>
@@ -1286,7 +1286,7 @@ if (!window.__postViewReady) {
 <nav class="post-series" aria-label="系列文章">
   <div class="post-series-head">
     <span class="post-series-name">GitLab</span>
-    <span class="post-series-index">1 / 8</span>
+    <span class="post-series-index">1 / 9</span>
   </div>
   <div class="post-series-jump">
     <div class="post-series-prev">
@@ -1322,12 +1322,15 @@ if (!window.__postViewReady) {
         <li>
           <a href="/2026/12/12/gitlab-email/">GitLab 配置 SMTP 发信（Omnibus）</a>
         </li>
+        <li>
+          <a href="/2026/12/12/gitlab-project-transfer-to-group/">GitLab 个人项目迁移到 Group：操作步骤与注意事项</a>
+        </li>
     </ol>
   </details>
 </nav>
 <h2 id="摘要">摘要</h2>
 <ul class="lvl-0">
-<li class="lvl-2">本文介绍在 <strong>RHEL / CentOS / Rocky Linux / AlmaLinux / Amazon Linux</strong> 等使用 <code>dnf</code> 的 RPM 系系统上安装 GitLab，覆盖 <strong>社区版（CE）</strong>、<strong>企业版（EE）</strong> 与 <strong>极狐 GitLab（JH）</strong> 三种发行版，包括版本选择、软件源配置、首次登录、服务状态检查与常见问题处理。</li>
+<li class="lvl-2">本文介绍在 <strong>RHEL / CentOS / Rocky Linux / AlmaLinux / Amazon Linux</strong> 等使用 <code>dnf</code> 的 RPM 系系统上安装 GitLab，覆盖 <strong>社区版（CE）</strong>、<strong>企业版（EE）</strong> 与 <strong>极狐 GitLab（JH）</strong> 三种发行版，包括版本选择、软件源配置、首次登录、开机自启动、服务状态检查与常见问题处理。</li>
 </ul>
 <span id="more"></span>
 <blockquote>
@@ -1636,6 +1639,7 @@ if (!window.__postViewReady) {
 <a href="/2026/12/10/gitlab-low-memory-config/" title="GitLab 4 GB 内存环境配置：Puma、Sidekiq 与 Swap 调优">GitLab 4 GB 内存环境配置：Puma、Sidekiq 与 Swap 调优</a>
 <p>如果只是先让安装流程走完，至少先执行：</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> gitlab-ctl stop</span><br></pre></td></tr></table></figure>
+<p>这里的停止只对当前这次运行生效，不会改变开机自启状态。机器重启后 GitLab 仍会随系统启动，需要的话按后文「配置开机自启动」一节处理。</p>
 <p>改完 <code>/etc/gitlab/gitlab.rb</code> 和 Swap 后，再执行 <code>gitlab-ctl reconfigure</code> 与 <code>gitlab-ctl restart</code>。具体参数和验证方法见上面的文章。</p>
 <h2 id="六、首次登录">六、首次登录</h2>
 <p>安装完成后，管理员首次登录、修改密码、设置界面语言、处理后台安全提示，以及创建 Personal Access Token 的完整步骤，已单独整理成一篇：</p>
@@ -1645,7 +1649,78 @@ if (!window.__postViewReady) {
 <p>登录后请尽快修改密码，不要长期使用初始密码。</p>
 <h2 id="七、常用管理命令">七、常用管理命令</h2>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 查看各组件状态</span></span><br><span class="line"><span class="built_in">sudo</span> gitlab-ctl status</span><br><span class="line"></span><br><span class="line"><span class="comment"># 重新加载配置（修改 /etc/gitlab/gitlab.rb 后执行）</span></span><br><span class="line"><span class="built_in">sudo</span> gitlab-ctl reconfigure</span><br><span class="line"></span><br><span class="line"><span class="comment"># 重启 GitLab</span></span><br><span class="line"><span class="built_in">sudo</span> gitlab-ctl restart</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看实时日志</span></span><br><span class="line"><span class="built_in">sudo</span> gitlab-ctl <span class="built_in">tail</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 停止 / 启动</span></span><br><span class="line"><span class="built_in">sudo</span> gitlab-ctl stop</span><br><span class="line"><span class="built_in">sudo</span> gitlab-ctl start</span><br></pre></td></tr></table></figure>
-<h2 id="八、服务状态与组件说明">八、服务状态与组件说明</h2>
+<h2 id="八、配置开机自启动">八、配置开机自启动</h2>
+<p>Omnibus 包不会为每个组件单独注册 systemd 服务，systemd 里只有一个 <code>gitlab-runsvdir.service</code>。它负责启动 runit 的 <code>runsvdir</code> 进程，<code>runsvdir</code> 再拉起 <code>/opt/gitlab/service</code> 下的 nginx、puma、sidekiq、gitaly、postgresql、redis 等组件。所以「GitLab 会不会开机自启」，实际上就看这个单元有没有被设为开机启动。</p>
+<p>安装过程中的 <code>gitlab-ctl reconfigure</code> 会生成 <code>/usr/lib/systemd/system/gitlab-runsvdir.service</code>（<code>WantedBy=multi-user.target</code>），并执行 <code>systemctl enable</code> 与 <code>systemctl start</code>。正常情况下装完就已经是开机自启，不需要额外设置，确认一下即可：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># enabled 表示已设置开机自启</span></span><br><span class="line">systemctl is-enabled gitlab-runsvdir</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看守护进程当前状态</span></span><br><span class="line">systemctl status gitlab-runsvdir</span><br></pre></td></tr></table></figure>
+<p><code>systemctl is-enabled</code> 的常见输出：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">输出</th>
+<th style="text-align:left">含义</th>
+<th style="text-align:left">处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>enabled</code></td>
+<td style="text-align:left">已设置开机自启</td>
+<td style="text-align:left">无需处理</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>disabled</code></td>
+<td style="text-align:left">未设置开机自启</td>
+<td style="text-align:left"><code>sudo systemctl enable gitlab-runsvdir</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>masked</code></td>
+<td style="text-align:left">被 mask，既不能启动也不会自启</td>
+<td style="text-align:left">先 <code>sudo systemctl unmask gitlab-runsvdir</code>，再启用</td>
+</tr>
+</tbody>
+</table>
+<p>需要立即拉起时：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 设为开机自启，并立即启动</span></span><br><span class="line"><span class="built_in">sudo</span> systemctl <span class="built_in">enable</span> --now gitlab-runsvdir</span><br><span class="line"></span><br><span class="line"><span class="comment"># 只启动守护进程，不改变开机自启</span></span><br><span class="line"><span class="built_in">sudo</span> systemctl start gitlab-runsvdir</span><br></pre></td></tr></table></figure>
+<h3 id="8-1-gitlab-ctl-stop-不影响开机自启">8.1 <code>gitlab-ctl stop</code> 不影响开机自启</h3>
+<p>这里要区分两层：systemd 管的是「runit 守护进程要不要随开机起来」，<code>gitlab-ctl</code> 管的是「runit 下面的组件当前跑不跑」。</p>
+<p><code>gitlab-ctl stop</code> 只是停掉当前正在运行的组件，并让 runit 暂时不要拉起它们，并不会改动 systemd 的启用状态。机器重启后 <code>gitlab-runsvdir</code> 照常启动，各组件也会跟着起来。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">目的</th>
+<th style="text-align:left">命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">临时停服，重启后自动恢复</td>
+<td style="text-align:left"><code>sudo gitlab-ctl stop</code></td>
+</tr>
+<tr>
+<td style="text-align:left">重启后也不要启动</td>
+<td style="text-align:left"><code>sudo systemctl disable gitlab-runsvdir</code></td>
+</tr>
+<tr>
+<td style="text-align:left">立即停止并且不再自启</td>
+<td style="text-align:left"><code>sudo systemctl disable --now gitlab-runsvdir</code></td>
+</tr>
+<tr>
+<td style="text-align:left">重新开启开机自启</td>
+<td style="text-align:left"><code>sudo systemctl enable --now gitlab-runsvdir</code></td>
+</tr>
+</tbody>
+</table>
+<p>如果只是排查问题临时停服，不要动 systemd，处理完执行 <code>gitlab-ctl start</code> 即可；确实希望这台机器不再自启，再用 <code>systemctl disable</code>。</p>
+<h3 id="8-2-重启后验证">8.2 重启后验证</h3>
+<p>最可靠的验证方式是重启一次机器：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> reboot</span><br></pre></td></tr></table></figure>
+<p>重新登录后分两层检查：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. systemd 中的 runit 守护进程</span></span><br><span class="line">systemctl is-active gitlab-runsvdir</span><br><span class="line">systemctl status gitlab-runsvdir</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 各组件是否被 runit 拉起</span></span><br><span class="line"><span class="built_in">sudo</span> gitlab-ctl status</span><br></pre></td></tr></table></figure>
+<p><code>systemctl is-active</code> 输出 <code>active</code>，且 <code>gitlab-ctl status</code> 中 nginx、puma、sidekiq、gitaly、postgresql、redis 等核心组件都是 <code>run</code>，说明开机自启正常。如果 <code>gitlab-runsvdir</code> 是 <code>active</code> 而组件多为 <code>down</code>，问题就不在 systemd，而是组件本身启动失败，去 <code>/var/log/gitlab/&lt;组件&gt;/</code> 查看日志。</p>
+<p>另外，单元文件由 <code>reconfigure</code> 生成管理，直接编辑 <code>/usr/lib/systemd/system/gitlab-runsvdir.service</code> 会在下次 <code>gitlab-ctl reconfigure</code> 时被覆盖。需要调整启动顺序（例如 AWS CloudFormation + cloud-init 场景）时，应在 <code>/etc/gitlab/gitlab.rb</code> 中修改 <code>package['systemd_wanted_by']</code> 与 <code>package['systemd_after']</code>，再执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> gitlab-ctl reconfigure</span><br><span class="line"><span class="built_in">sudo</span> systemctl daemon-reload</span><br><span class="line"><span class="built_in">sudo</span> systemctl restart gitlab-runsvdir</span><br></pre></td></tr></table></figure>
+<h2 id="九、服务状态与组件说明">九、服务状态与组件说明</h2>
 <p><code>gitlab-ctl status</code> 是最常用的检查命令，输出中会显示每个组件处于 <code>run</code> 还是 <code>down</code>。常见组件如下：</p>
 <table>
 <thead>
@@ -1752,15 +1827,15 @@ if (!window.__postViewReady) {
 <p>排查“配置到底有没有生效”时，可以输出当前配置摘要：</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> gitlab-ctl show-config</span><br></pre></td></tr></table></figure>
 <p>输出较长，适合在确认配置项时使用。</p>
-<h2 id="九、修改访问地址">九、修改访问地址</h2>
+<h2 id="十、修改访问地址">十、修改访问地址</h2>
 <p>如果安装时 <code>EXTERNAL_URL</code> 填写错误，编辑配置文件后重新加载即可：</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> vim /etc/gitlab/gitlab.rb</span><br></pre></td></tr></table></figure>
 <p>找到并修改：</p>
 <figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">external_url <span class="string">&#x27;http://192.168.1.100&#x27;</span></span><br></pre></td></tr></table></figure>
 <p>保存后执行：</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> gitlab-ctl reconfigure</span><br></pre></td></tr></table></figure>
-<h2 id="十、常见问题">十、常见问题</h2>
-<h3 id="10-1-安装后无法访问-Web-页面">10.1 安装后无法访问 Web 页面</h3>
+<h2 id="十一、常见问题">十一、常见问题</h2>
+<h3 id="11-1-安装后无法访问-Web-页面">11.1 安装后无法访问 Web 页面</h3>
 <ol>
 <li class="lvl-3">
 <p>确认 <code>gitlab-ctl status</code> 中 <code>nginx</code>、<code>puma</code> 等组件为 <code>run</code></p>
@@ -1772,14 +1847,14 @@ if (!window.__postViewReady) {
 <p>确认 <code>EXTERNAL_URL</code> 与浏览器访问地址一致</p>
 </li>
 </ol>
-<h3 id="10-2-忘记-root-密码">10.2 忘记 root 密码</h3>
+<h3 id="11-2-忘记-root-密码">11.2 忘记 root 密码</h3>
 <p>进入 Rails 控制台重置：</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> gitlab-rails console -e production</span><br></pre></td></tr></table></figure>
 <p>在控制台中执行下面的命令，把 <code>NEW_PASSWORD</code> 换成新密码：</p>
 <figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">user = <span class="title class_">User</span>.find_by_username(<span class="string">&#x27;root&#x27;</span>)</span><br><span class="line">user.password = <span class="string">&#x27;NEW_PASSWORD&#x27;</span></span><br><span class="line">user.password_confirmation = <span class="string">&#x27;NEW_PASSWORD&#x27;</span></span><br><span class="line">user.save!</span><br><span class="line">exit</span><br></pre></td></tr></table></figure>
-<h3 id="10-3-initial-root-password-文件不存在">10.3 <code>initial_root_password</code> 文件不存在</h3>
+<h3 id="11-3-initial-root-password-文件不存在">11.3 <code>initial_root_password</code> 文件不存在</h3>
 <p>说明已经超过 24 小时，或者登录后修改过密码。使用上面的「忘记 root 密码」方式重置即可。</p>
-<h3 id="10-4-SELinux-导致异常">10.4 SELinux 导致异常</h3>
+<h3 id="11-4-SELinux-导致异常">11.4 SELinux 导致异常</h3>
 <p>GitLab 安装脚本通常会处理 SELinux 策略。如果遇到权限问题，可以先查看最近的 AVC 拒绝记录：</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> ausearch -m avc -ts recent</span><br></pre></td></tr></table></figure>
 <p>不建议在生产环境直接关闭 SELinux。</p>
@@ -1798,7 +1873,7 @@ if (!window.__postViewReady) {
 <p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/omnibus/settings/configuration.html">GitLab 配置参考 <code>gitlab.rb</code></a></p>
 </li>
 <li class="lvl-2">
-<p><a target="_blank" rel="noopener" href="https://github.com/hanqunfeng/gitlab-migrate/blob/main/docs/gitlab-email-config.md">GitLab 邮件功能配置指南</a></p>
+<a href="/2026/12/12/gitlab-email/" title="GitLab 配置 SMTP 发信（Omnibus）">GitLab 配置 SMTP 发信（Omnibus）</a>
 </li>
 </ul>
 
@@ -1948,7 +2023,7 @@ if (!window.__postViewReady) {
       <i class="fa fa-coffee"></i>
     </span>
       <span>站点阅读时长 &asymp;</span>
-    <span title="站点阅读时长">66:24</span>
+    <span title="站点阅读时长">66:41</span>
   </span>
 </div>
 <div class="busuanzi-count">

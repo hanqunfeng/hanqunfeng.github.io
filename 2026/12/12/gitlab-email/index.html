@@ -30,7 +30,7 @@
 <meta property="og:description" content="摘要  本文写 Omnibus 安装的 GitLab 如何通过 SMTP 发送通知、密码重置和流水线邮件，并给出网易 163 邮箱在 19.1.1 上跑通的配置。 实测环境是 GitLab CE 19.1.1（Omnibus，Ruby 3.3.11，Rails 7.2.3）。SMTP 配置键、端口与加密的对应关系、测试命令，对照的是 GitLab 19 文档 SMTP settings。 安装见">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-12T03:30:00.000Z">
-<meta property="article:modified_time" content="2026-12-12T03:39:48.815Z">
+<meta property="article:modified_time" content="2026-12-12T08:12:56.877Z">
 <meta property="article:author" content="飘逸峰">
 <meta property="article:tag" content="git">
 <meta property="article:tag" content="gitlab">
@@ -973,7 +973,7 @@ i.ban {
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%91%98%E8%A6%81"><span class="nav-number">1.</span> <span class="nav-text">摘要</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E4%B8%8D%E9%85%8D-SMTP-%E6%97%B6%E9%82%AE%E4%BB%B6%E5%8E%BB%E5%93%AA%E4%BA%86"><span class="nav-number">2.</span> <span class="nav-text">一、不配 SMTP 时邮件去哪了</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%94%B9-etc-gitlab-gitlab-rb"><span class="nav-number">3.</span> <span class="nav-text">二、改 &#x2F;etc&#x2F;gitlab&#x2F;gitlab.rb</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E7%BD%91%E6%98%93-163-%E9%82%AE%E7%AE%B1"><span class="nav-number">4.</span> <span class="nav-text">三、网易 163 邮箱</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E8%85%BE%E8%AE%AF%E9%82%AE%E7%AE%B1%E5%92%8C%E4%BC%81%E4%B8%9A%E9%82%AE"><span class="nav-number">5.</span> <span class="nav-text">四、腾讯邮箱和企业邮</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E5%8F%91%E5%87%BA%E4%B8%80%E5%B0%81%E6%B5%8B%E8%AF%95%E4%BF%A1"><span class="nav-number">6.</span> <span class="nav-text">五、发出一封测试信</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E9%82%AE%E7%AE%B1%E7%A1%AE%E8%AE%A4%E5%92%8C%E8%AE%BE%E7%BD%AE%E5%AF%86%E7%A0%81"><span class="nav-number">7.</span> <span class="nav-text">六、邮箱确认和设置密码</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%92%8C%E7%94%A8%E6%88%B7%E8%BF%81%E7%A7%BB%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="nav-number">8.</span> <span class="nav-text">七、和用户迁移的关系</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E6%8E%92%E9%94%99"><span class="nav-number">9.</span> <span class="nav-text">八、排错</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#8-1-Connection-refused-%E6%88%96%E8%B6%85%E6%97%B6"><span class="nav-number">9.1.</span> <span class="nav-text">8.1 Connection refused 或超时</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-2-535-Authentication-failed"><span class="nav-number">9.2.</span> <span class="nav-text">8.2 535 Authentication failed</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-3-certificate-verify-failed"><span class="nav-number">9.3.</span> <span class="nav-text">8.3 certificate verify failed</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-4-wrong-version-number"><span class="nav-number">9.4.</span> <span class="nav-text">8.4 wrong version number</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-5-%E6%B5%8B%E8%AF%95%E4%BF%A1%E6%B2%A1%E6%9C%89%E5%BC%82%E5%B8%B8%EF%BC%8C%E6%94%B6%E4%BB%B6%E7%AE%B1%E6%98%AF%E7%A9%BA%E7%9A%84"><span class="nav-number">9.5.</span> <span class="nav-text">8.5 测试信没有异常，收件箱是空的</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-6-%E6%94%B9%E4%BA%86-gitlab-rb-%E4%BB%8D%E6%98%AF%E6%97%A7%E9%85%8D%E7%BD%AE"><span class="nav-number">9.6.</span> <span class="nav-text">8.6 改了 gitlab.rb 仍是旧配置</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-7-%E4%BF%A1%E8%83%BD%E5%8F%91%E5%87%BA%EF%BC%8C%E5%AF%B9%E6%96%B9%E6%8F%90%E7%A4%BA%E5%8F%91%E4%BB%B6%E4%BA%BA%E6%9C%AA%E9%AA%8C%E8%AF%81"><span class="nav-number">9.7.</span> <span class="nav-text">8.7 信能发出，对方提示发件人未验证</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-8-%E6%B5%8B%E8%AF%95%E4%BF%A1%E6%88%90%E5%8A%9F%EF%BC%8C%E5%BF%98%E8%AE%B0%E5%AF%86%E7%A0%81%E4%BB%8D%E7%84%B6%E6%B2%A1%E6%9C%89%E9%82%AE%E4%BB%B6"><span class="nav-number">9.8.</span> <span class="nav-text">8.8 测试信成功，忘记密码仍然没有邮件</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E5%85%B3%E9%97%AD%E5%85%A8%E9%83%A8%E5%A4%96%E5%8F%91%E9%82%AE%E4%BB%B6"><span class="nav-number">10.</span> <span class="nav-text">九、关闭全部外发邮件</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E9%93%BE%E6%8E%A5"><span class="nav-number">11.</span> <span class="nav-text">参考链接</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%91%98%E8%A6%81"><span class="nav-number">1.</span> <span class="nav-text">摘要</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E4%B8%8D%E9%85%8D-SMTP-%E6%97%B6%E9%82%AE%E4%BB%B6%E5%8E%BB%E5%93%AA%E4%BA%86"><span class="nav-number">2.</span> <span class="nav-text">一、不配 SMTP 时邮件去哪了</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%94%B9-etc-gitlab-gitlab-rb"><span class="nav-number">3.</span> <span class="nav-text">二、改 &#x2F;etc&#x2F;gitlab&#x2F;gitlab.rb</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E7%BD%91%E6%98%93-163-%E9%82%AE%E7%AE%B1"><span class="nav-number">4.</span> <span class="nav-text">三、网易 163 邮箱</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E8%85%BE%E8%AE%AF%E9%82%AE%E7%AE%B1%E5%92%8C%E4%BC%81%E4%B8%9A%E9%82%AE"><span class="nav-number">5.</span> <span class="nav-text">四、腾讯邮箱和企业邮</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E5%8F%91%E5%87%BA%E4%B8%80%E5%B0%81%E6%B5%8B%E8%AF%95%E4%BF%A1"><span class="nav-number">6.</span> <span class="nav-text">五、发出一封测试信</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E9%82%AE%E7%AE%B1%E7%A1%AE%E8%AE%A4%E5%92%8C%E8%AE%BE%E7%BD%AE%E5%AF%86%E7%A0%81"><span class="nav-number">7.</span> <span class="nav-text">六、邮箱确认和设置密码</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%92%8C%E7%94%A8%E6%88%B7%E8%BF%81%E7%A7%BB%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="nav-number">8.</span> <span class="nav-text">七、和用户迁移的关系</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E6%8E%92%E9%94%99"><span class="nav-number">9.</span> <span class="nav-text">八、排错</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#8-1-Connection-refused-%E6%88%96%E8%B6%85%E6%97%B6"><span class="nav-number">9.1.</span> <span class="nav-text">8.1 Connection refused 或超时</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-2-535-Authentication-failed"><span class="nav-number">9.2.</span> <span class="nav-text">8.2 535 Authentication failed</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-3-certificate-verify-failed"><span class="nav-number">9.3.</span> <span class="nav-text">8.3 certificate verify failed</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-4-wrong-version-number"><span class="nav-number">9.4.</span> <span class="nav-text">8.4 wrong version number</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-5-%E6%B5%8B%E8%AF%95%E4%BF%A1%E6%B2%A1%E6%9C%89%E5%BC%82%E5%B8%B8%EF%BC%8C%E6%94%B6%E4%BB%B6%E7%AE%B1%E6%98%AF%E7%A9%BA%E7%9A%84"><span class="nav-number">9.5.</span> <span class="nav-text">8.5 测试信没有异常，收件箱是空的</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-6-%E6%94%B9%E4%BA%86-gitlab-rb-%E4%BB%8D%E6%98%AF%E6%97%A7%E9%85%8D%E7%BD%AE"><span class="nav-number">9.6.</span> <span class="nav-text">8.6 改了 gitlab.rb 仍是旧配置</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-7-%E4%BF%A1%E8%83%BD%E5%8F%91%E5%87%BA%EF%BC%8C%E5%AF%B9%E6%96%B9%E6%8F%90%E7%A4%BA%E5%8F%91%E4%BB%B6%E4%BA%BA%E6%9C%AA%E9%AA%8C%E8%AF%81"><span class="nav-number">9.7.</span> <span class="nav-text">8.7 信能发出，对方提示发件人未验证</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-8-%E6%B5%8B%E8%AF%95%E4%BF%A1%E6%88%90%E5%8A%9F%EF%BC%8C%E5%BF%98%E8%AE%B0%E5%AF%86%E7%A0%81%E4%BB%8D%E7%84%B6%E6%B2%A1%E6%9C%89%E9%82%AE%E4%BB%B6"><span class="nav-number">9.8.</span> <span class="nav-text">8.8 测试信成功，忘记密码仍然没有邮件</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E5%85%B3%E9%97%AD%E5%85%A8%E9%83%A8%E5%A4%96%E5%8F%91%E9%82%AE%E4%BB%B6"><span class="nav-number">10.</span> <span class="nav-text">九、关闭全部外发邮件</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E3%80%81%E6%94%B9%E7%94%A8-Amazon-SES-API%EF%BC%88GitLab-19-3-%EF%BC%89"><span class="nav-number">11.</span> <span class="nav-text">十、改用 Amazon SES API（GitLab 19.3+）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#10-1-%E6%B5%8B%E8%AF%95%E5%8F%91%E9%80%81"><span class="nav-number">11.1.</span> <span class="nav-text">10.1 测试发送</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-2-%E4%B8%8E-SMTP-%E7%9A%84%E5%B7%AE%E5%88%AB"><span class="nav-number">11.2.</span> <span class="nav-text">10.2 与 SMTP 的差别</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-3-%E8%B4%B9%E7%94%A8"><span class="nav-number">11.3.</span> <span class="nav-text">10.3 费用</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E9%93%BE%E6%8E%A5"><span class="nav-number">12.</span> <span class="nav-text">参考链接</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -988,7 +988,7 @@ i.ban {
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">359</span>
+          <span class="site-state-item-count">360</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -1144,7 +1144,7 @@ i.ban {
       <span class="post-meta-item-text">发表于</span>
       
 
-      <time title="创建时间：2026-12-12 11:30:00 / 修改时间：11:39:48" itemprop="dateCreated datePublished" datetime="2026-12-12T11:30:00+08:00">2026-12-12</time>
+      <time title="创建时间：2026-12-12 11:30:00 / 修改时间：16:12:56" itemprop="dateCreated datePublished" datetime="2026-12-12T11:30:00+08:00">2026-12-12</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1260,14 +1260,14 @@ if (!window.__postViewReady) {
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3.2k</span>
+      <span>4.2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>12 分钟</span>
+      <span>15 分钟</span>
     </span>
 
         </div>
@@ -1280,13 +1280,14 @@ if (!window.__postViewReady) {
 <nav class="post-series" aria-label="系列文章">
   <div class="post-series-head">
     <span class="post-series-name">GitLab</span>
-    <span class="post-series-index">8 / 8</span>
+    <span class="post-series-index">8 / 9</span>
   </div>
   <div class="post-series-jump">
     <div class="post-series-prev">
         <a href="/2026/07/09/gitlab-api/" rel="prev">上一篇：GitLab API 指南（v3 与 v4 对比）</a>
     </div>
     <div class="post-series-next">
+        <a href="/2026/12/12/gitlab-project-transfer-to-group/" rel="next">下一篇：GitLab 个人项目迁移到 Group：操作步骤与注意事项</a>
     </div>
   </div>
   <details class="post-series-toc">
@@ -1315,6 +1316,9 @@ if (!window.__postViewReady) {
         </li>
         <li class="is-current">
           <a href="/2026/12/12/gitlab-email/" aria-current="page">GitLab 配置 SMTP 发信（Omnibus）</a>
+        </li>
+        <li>
+          <a href="/2026/12/12/gitlab-project-transfer-to-group/">GitLab 个人项目迁移到 Group：操作步骤与注意事项</a>
         </li>
     </ol>
   </details>
@@ -1359,7 +1363,7 @@ if (!window.__postViewReady) {
 </tbody>
 </table>
 <a href="/2026/07/03/gitlab-migrate/" title="【开源工具】GitLab 跨大版本迁移实战：告别逐级升级，一键迁移仓库与用户权限">【开源工具】GitLab 跨大版本迁移实战：告别逐级升级，一键迁移仓库与用户权限</a> 在创建用户时会带 `reset_password=true`，让 GitLab 发密码重置邮件。SMTP 没通的话，这些用户要管理员在后台直接改密码。
-<p>GitLab 19.3 起另外提供 <a target="_blank" rel="noopener" href="https://docs.gitlab.com/omnibus/settings/amazon_ses_mailer/">Amazon SES Mailer settings</a> 里的 SES API。<code>smtp_enable</code> 为 <code>true</code> 时走 SMTP，SES mailer 不参与。本文只记录 SMTP。</p>
+<p>GitLab 19.3 起另外提供 <a target="_blank" rel="noopener" href="https://docs.gitlab.com/omnibus/settings/amazon_ses_mailer/">Amazon SES Mailer settings</a> 里的 SES API。<code>smtp_enable</code> 为 <code>true</code> 时走 SMTP，SES mailer 不参与。本文以 SMTP 为主，SES API 的配置和测试差异见第十节。</p>
 <h2 id="二、改-etc-gitlab-gitlab-rb">二、改 <code>/etc/gitlab/gitlab.rb</code></h2>
 <p>邮件相关配置都在 <code>/etc/gitlab/gitlab.rb</code>。一类是怎么连 SMTP，一类是信头上的 From、Reply-To 和显示名。</p>
 <p>改完执行：</p>
@@ -1431,6 +1435,7 @@ if (!window.__postViewReady) {
 <p>Omnibus 的这个命令进入的就是 production。在控制台执行，收件人换成自己能打开的邮箱：</p>
 <figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">Notify</span>.test_email(<span class="string">&#x27;you@example.com&#x27;</span>, <span class="string">&#x27;GitLab 邮件测试&#x27;</span>, <span class="string">&#x27;如果你收到这封邮件，说明 SMTP 配置成功。&#x27;</span>).deliver_now</span><br></pre></td></tr></table></figure>
 <p>返回一个 <code>Mail::Message</code>，且没有异常，表示这封测试信已经当场交给 SMTP。<code>deliver_now</code> 不经过 Sidekiq。信没到就先看垃圾箱。</p>
+<p>改用 SES API 时，这条命令不用改，但投递方式和核对项不同，见第十节。</p>
 <p>接着核对运行中的配置。还显示 <code>localhost</code>、端口 <code>25</code>，说明 SMTP 没有载入：</p>
 <figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">ActionMailer</span><span class="symbol">:</span><span class="symbol">:Base</span>.delivery_method</span><br><span class="line"><span class="comment"># =&gt; :smtp</span></span><br><span class="line"></span><br><span class="line"><span class="title class_">ActionMailer</span><span class="symbol">:</span><span class="symbol">:Base</span>.smtp_settings</span><br></pre></td></tr></table></figure>
 <p><code>exit</code> 离开控制台。</p>
@@ -1546,6 +1551,90 @@ if (!window.__postViewReady) {
 <p>要停掉通知、@ 和密码重置，在 <code>gitlab.rb</code> 里写：</p>
 <figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">gitlab_rails[<span class="string">&#x27;gitlab_email_enabled&#x27;</span>] = <span class="literal">false</span></span><br></pre></td></tr></table></figure>
 <p>然后执行 <code>sudo gitlab-ctl reconfigure</code>。</p>
+<h2 id="十、改用-Amazon-SES-API（GitLab-19-3-）">十、改用 Amazon SES API（GitLab 19.3+）</h2>
+<p>SES 除了提供 SMTP 端点，也提供发信 API。GitLab 19.3 起内置支持，配置项见 <a target="_blank" rel="noopener" href="https://docs.gitlab.com/omnibus/settings/amazon_ses_mailer/">Amazon SES Mailer settings</a>，不需要再填 SMTP 地址、端口和加密方式。</p>
+<p>用静态密钥：</p>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 必须关掉 SMTP，否则 SMTP 会覆盖 SES</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;smtp_enable&#x27;</span>] = <span class="literal">false</span></span><br><span class="line"></span><br><span class="line">gitlab_rails[<span class="string">&#x27;amazon_ses_mailer_enabled&#x27;</span>] = <span class="literal">true</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;amazon_ses_mailer_region&#x27;</span>] = <span class="string">&quot;ap-southeast-1&quot;</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;amazon_ses_mailer_access_key_id&#x27;</span>] = <span class="string">&quot;AKIA...&quot;</span></span><br><span class="line">gitlab_rails[<span class="string">&#x27;amazon_ses_mailer_secret_access_key&#x27;</span>] = <span class="string">&quot;...&quot;</span></span><br></pre></td></tr></table></figure>
+<p>在 AWS 上运行、希望用实例角色或 ECS 任务角色时，改成 ARN：</p>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">gitlab_rails[<span class="string">&#x27;amazon_ses_mailer_role_arn&#x27;</span>] = <span class="string">&quot;arn:aws:iam::123456789012:role/gitlab-ses&quot;</span></span><br></pre></td></tr></table></figure>
+<p><code>role_arn</code>、<code>access_key_id</code>、<code>secret_access_key</code> 都不写时，GitLab 走 AWS 默认凭证链：环境变量、共享凭证文件、ECS、EC2 实例角色，按顺序查找。</p>
+<p><code>gitlab_email_from</code>、<code>gitlab_email_display_name</code>、<code>gitlab_email_reply_to</code> 仍然生效。其中 <code>gitlab_email_from</code> 必须是 SES 里已验证的身份，可以是整个域名，也可以是单个邮箱，并且要与 <code>amazon_ses_mailer_region</code> 在同一区域。</p>
+<p>改完同样执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> gitlab-ctl reconfigure</span><br></pre></td></tr></table></figure>
+<h3 id="10-1-测试发送">10.1 测试发送</h3>
+<p>命令和第五节相同，不用换：</p>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">Notify</span>.test_email(<span class="string">&#x27;you@example.com&#x27;</span>, <span class="string">&#x27;GitLab 邮件测试&#x27;</span>, <span class="string">&#x27;SES API 测试&#x27;</span>).deliver_now</span><br></pre></td></tr></table></figure>
+<p>SES mailer 做的事只是把 ActionMailer 的投递方式换成 <code>:ses_v2</code>，<code>Notify</code> 继承自 <code>ActionMailer::Base</code>，所以 <code>deliver_now</code> 会走 SES API。区别在核对运行配置时：</p>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">ActionMailer</span><span class="symbol">:</span><span class="symbol">:Base</span>.delivery_method</span><br><span class="line"><span class="comment"># =&gt; :ses_v2</span></span><br><span class="line"></span><br><span class="line"><span class="title class_">ActionMailer</span><span class="symbol">:</span><span class="symbol">:Base</span>.ses_v2_settings</span><br><span class="line"><span class="comment"># =&gt; &#123; sesv2_client: #&lt;Aws::SESV2::Client ...&gt; &#125;</span></span><br></pre></td></tr></table></figure>
+<p>如果这里仍是 <code>:smtp</code>，说明 <code>smtp_enable</code> 没有关，SMTP 配置把 SES 覆盖了，邮件仍从 SMTP 服务器发出。这也意味着 <code>amazon_ses_mailer_*</code> 配得再对也不会生效。</p>
+<h3 id="10-2-与-SMTP-的差别">10.2 与 SMTP 的差别</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">项目</th>
+<th style="text-align:left">SMTP</th>
+<th style="text-align:left">SES API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">连接方式</td>
+<td style="text-align:left">TCP 25 / 465 / 587</td>
+<td style="text-align:left">HTTPS，走 AWS 端点</td>
+</tr>
+<tr>
+<td style="text-align:left">端口与加密</td>
+<td style="text-align:left"><code>smtp_tls</code> 与 <code>smtp_enable_starttls_auto</code> 要成对配置</td>
+<td style="text-align:left">无关，<code>smtp_*</code> 全部不生效</td>
+</tr>
+<tr>
+<td style="text-align:left">出站 25 被云厂商封锁</td>
+<td style="text-align:left">需要改用 465 或 587</td>
+<td style="text-align:left">不受影响</td>
+</tr>
+<tr>
+<td style="text-align:left">身份校验</td>
+<td style="text-align:left">邮局账号和密码</td>
+<td style="text-align:left">SES 已验证的发件身份 + IAM 权限</td>
+</tr>
+<tr>
+<td style="text-align:left">沙盒限制</td>
+<td style="text-align:left">无</td>
+<td style="text-align:left">新账号只能发给已验证地址</td>
+</tr>
+</tbody>
+</table>
+<p>测试时常见的失败：</p>
+<ul class="lvl-0">
+<li class="lvl-2">
+<p><code>MessageRejected</code>，提示 <code>Email address is not verified</code>：<code>gitlab_email_from</code> 没在 SES 验证，或收件人未验证（账号还在沙盒）。</p>
+</li>
+<li class="lvl-2">
+<p><code>MailFromDomainNotVerifiedException</code>：配置了自定义 MAIL FROM 域，但该域未验证。</p>
+</li>
+<li class="lvl-2">
+<p>IAM 权限不足：给使用的密钥或角色补上 <code>ses:SendEmail</code>。</p>
+</li>
+<li class="lvl-2">
+<p>区域不匹配：身份在哪个区域验证，<code>amazon_ses_mailer_region</code> 就填哪个区域。填错时通常也表现为「地址未验证」。</p>
+</li>
+</ul>
+<p><code>deliver_now</code> 会把 API 报错直接抛到控制台，比 SMTP 更容易定位。正常通知仍走 Sidekiq 的 <code>mailers</code> 队列，测试信通了而通知类邮件没有，按 8.5 和 8.8 的思路排查：看 Sidekiq 日志、确认队列里有 <code>mailers</code>、Sidekiq 节点的 <code>/etc/gitlab/gitlab.rb</code> 里也有同一份配置。</p>
+<h3 id="10-3-费用">10.3 费用</h3>
+<p>SES 是按量计费的，没有月费或最低消费。以美国区为例，出站 $0.10 / 1000 封（按收件人计算，一封发给 5 个人算 5 封），附件 $0.12 / GB，入站 $0.10 / 1000 封。个人或小团队一个月几十上百封通知，账单通常不到 1 美分。新账号的免费额度以 AWS 控制台的 Free Tier 页面为准，AWS 调整过 Free Tier 规则，不同时间注册的账号不完全一样。</p>
+<p>「普通 SMTP 免费」要分开看：</p>
+<ul class="lvl-0">
+<li class="lvl-2">
+<p>163、QQ 等免费邮箱的 SMTP 不单独收费，但有发送频率和每日数量限制，From 必须与登录账号一致。通知量很小可以凑合，量一大就容易被限流或退信。</p>
+</li>
+<li class="lvl-2">
+<p>自建 Postfix 一类 MTA，软件本身免费，但要公网 IP、放行 25 端口、配 PTR 与 SPF/DKIM/DMARC；很多云厂商默认封 25 端口，IP 信誉也得自己养。</p>
+</li>
+<li class="lvl-2">
+<p>企业邮箱和第三方发信服务（SendGrid、Mailgun 等）按账号或按量收费。</p>
+</li>
+</ul>
+<p>所以选型不是「免费 vs 收费」，而是「能不能稳定送达」。发信量很小、只求能收到，用免费邮箱 SMTP 就够；要长期稳定投递，或者机器本来就在 AWS 上，SES 这点按量费用通常比维护一台自建 MTA 更省事。</p>
 <h2 id="参考链接">参考链接</h2>
 <ul class="lvl-0">
 <li class="lvl-2">
@@ -1682,6 +1771,9 @@ if (!window.__postViewReady) {
                 </a>
             </div>
             <div class="post-nav-item">
+                <a href="/2026/12/12/gitlab-project-transfer-to-group/" rel="next" title="GitLab 个人项目迁移到 Group：操作步骤与注意事项">
+                  GitLab 个人项目迁移到 Group：操作步骤与注意事项 <i class="fa fa-angle-right"></i>
+                </a>
             </div>
           </div>
     </footer>
@@ -1723,7 +1815,7 @@ if (!window.__postViewReady) {
       <i class="fa fa-coffee"></i>
     </span>
       <span>站点阅读时长 &asymp;</span>
-    <span title="站点阅读时长">66:24</span>
+    <span title="站点阅读时长">66:41</span>
   </span>
 </div>
 <div class="busuanzi-count">
